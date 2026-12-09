@@ -1,0 +1,22 @@
+# Config file for testing purposes
+
+root: "/home/ubuntu/datasets/anpr"
+
+uvh26:
+  subdir: "UVH-26-data/UVH-26-Val"
+  images_subdirs: ["data/000", "data/001"]
+  majority_vote_annotations: "UVH-26-MV-Val.json"
+  single_rater_annotations: "UVH-26-ST-Val.json"
+
+plate_detection_ocr:
+  subdir: "plate_detection_ocr"
+  sources:
+    - name: olx
+      dir: "State-wise_OLX"
+      description: "OLX photos"
+    - name: google
+      dir: "google_images"
+      description: "Google images"
+
+heuristics:
+  two_line_aspect_ratio_max: 2.2

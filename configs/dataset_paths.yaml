@@ -1,0 +1,39 @@
+# Dataset location configuration for the ANPR EDA pipeline.
+#
+# `root` is resolved at runtime from the ANPR_DATA_ROOT environment variable
+# (falls back to the value below, which matches the host devcontainer mount
+# declared in .devcontainer/devcontainer.json: "../datasets" -> /home/ubuntu/datasets).
+#
+# Inside Docker, docker-compose mounts the host dataset directory to /data,
+# so ANPR_DATA_ROOT=/data is set there instead.
+
+root: "/home/ubuntu/datasets/anpr"
+
+uvh26:
+  # Vehicle detection dataset (COCO format). Only the Val split is present
+  # locally; the full UVH-26 train split lives on HuggingFace
+  # (https://huggingface.co/datasets/iisc-aim/UVH-26) but is intentionally
+  # NOT downloaded here due to compute/storage constraints for this
+  # assignment. See README.md "Scope & Limitations".
+  subdir: "UVH-26-data/UVH-26-Val"
+  images_subdirs: ["data/000", "data/001"]
+  majority_vote_annotations: "UVH-26-MV-Val.json"
+  single_rater_annotations: "UVH-26-ST-Val.json"
+
+plate_detection_ocr:
+  # License plate localization + OCR dataset (Pascal VOC XML per image).
+  subdir: "plate_detection_ocr"
+  sources:
+    - name: olx
+      dir: "State-wise_OLX"
+      description: "State-wise OLX used-car listing photos, organized by Indian state code subfolders."
+    - name: google
+      dir: "google_images"
+      description: "Scraped stock/search-engine images of Indian vehicles and number plates."
+    - name: video
+      dir: "video_images"
+      description: "Frame grabs extracted from toll/traffic camera videos."
+
+# Heuristic thresholds (documented + unit-tested in data/parsers/plate_heuristics.py)
+heuristics:
+  two_line_aspect_ratio_max: 2.2 # bbox width/height below this => classified "2-line"

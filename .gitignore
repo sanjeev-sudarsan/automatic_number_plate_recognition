@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# FiftyOne
+.fiftyone/
+fiftyone_db/
+
+# Reports / generated artifacts
+reports/figures/
+reports/*.html
+reports/*.json
+!reports/.gitkeep
+
+# Datasets (never commit raw data)
+datasets/
+data_root/
+*.png
+*.jpg
+*.jpeg
+!tests/fixtures/**/*.png
+!tests/fixtures/**/*.jpg
+!tests/fixtures/**/*.jpeg
+
+# OS / editor
+.DS_Store
+.vscode/*.log
