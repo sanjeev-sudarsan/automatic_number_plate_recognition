@@ -1,7 +1,7 @@
 """Pure, dependency-free heuristics for license-plate post-processing.
 
 These functions are intentionally isolated from FiftyOne/parsing code so they
-can be unit tested in isolation and reused later during Phase 2 OCR
+can be unit tested in isolation and reused later during OCR
 post-processing (e.g. confusable-character correction).
 """
 
