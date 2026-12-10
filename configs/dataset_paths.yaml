@@ -4,8 +4,8 @@
 # (falls back to the value below, which matches the host devcontainer mount
 # declared in .devcontainer/devcontainer.json: "../datasets" -> /home/ubuntu/datasets).
 #
-# Inside Docker, docker-compose mounts the host dataset directory to /data,
-# so ANPR_DATA_ROOT=/data is set there instead.
+# Inside Docker, mount the host dataset directory to /data and pass
+# --data-root /data when running the container.
 
 root: "/home/ubuntu/datasets/anpr"
 
