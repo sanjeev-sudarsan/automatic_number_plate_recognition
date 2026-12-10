@@ -3,12 +3,24 @@
   "image": "pytorch/pytorch:2.10.0-cuda13.0-cudnn9-runtime",
   "workspaceFolder": "/home/ubuntu/dev_ws",
   "workspaceMount": "source=${localWorkspaceFolder},target=/home/ubuntu/dev_ws,type=bind,consistency=cached",
-  "mounts": ["source=d:/Programming/datasets,target=/home/ubuntu/datasets,type=bind,consistency=cached", "source=d:/Programming/my_env,target=/home/ubuntu/my_env,type=bind,consistency=cached"],
+  "mounts": [
+    "source=d:/Programming/datasets,target=/home/ubuntu/datasets,type=bind,consistency=cached",
+    "source=d:/Programming/my_env,target=/home/ubuntu/my_env,type=bind,consistency=cached",
+    "source=d:/Programming/mongodb,target=/home/ubuntu/mongodb,type=bind,consistency=cached"
+  ],
+  "containerEnv": {
+    "FIFTYONE_DATABASE_DIR": "/home/ubuntu/mongodb"
+  },
+  "forwardPorts": [5151],
+  "portsAttributes": {
+    "5151": {
+      "label": "FiftyOne App"
+    }
+  },
   "runArgs": [
     "--gpus",
     "all",
-    "--shm-size=8g",
-    "--network=host"
+    "--shm-size=8g"
   ],
   "customizations": {
     "vscode": {
