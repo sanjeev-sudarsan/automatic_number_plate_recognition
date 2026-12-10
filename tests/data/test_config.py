@@ -13,11 +13,14 @@ def test_config_path():
 
 
 def test_load_dataset_config_resolves_paths_from_yaml(test_config_path: Path):
+    # Arrange
     cfg_path = test_config_path
 
+    # Act
     cfg = load_dataset_config(config_path=cfg_path)
     root = Path("/home/ubuntu/datasets/anpr")
 
+    # Assert
     assert cfg.root == root.resolve()
     assert cfg.uvh26_dir == cfg.root / "UVH-26-data" / "UVH-26-Val"
     assert cfg.uvh26_image_dirs == (
@@ -33,11 +36,18 @@ def test_load_dataset_config_resolves_paths_from_yaml(test_config_path: Path):
 
 
 def test_load_dataset_config_override_precedence(monkeypatch, test_config_path: Path):
+    # Arrange
     cfg_path = test_config_path
 
+    # Act
     monkeypatch.setenv("ANPR_DATA_ROOT", "/env-root")
     cfg_env = load_dataset_config(config_path=cfg_path)
+
+    # Assert
     assert cfg_env.root == Path("/env-root").resolve()
 
+    # Act
     cfg_override = load_dataset_config(config_path=cfg_path, data_root_override="/override-root")
+
+    # Assert
     assert cfg_override.root == Path("/override-root").resolve()
