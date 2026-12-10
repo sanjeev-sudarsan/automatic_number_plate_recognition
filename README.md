@@ -91,6 +91,32 @@ Equivalent installed CLI command:
 anpr-fiftyone-session --dataset_name anpr-vehicle-detection
 ```
 
+## Training MVP (Baseline)
+
+Prepare YOLO-compatible datasets from local parsed data:
+
+```bash
+anpr-prepare-data --output-dir training_data
+```
+
+Train baseline detectors (vehicle + plate) using config (without re-exporting data):
+
+```bash
+anpr-train-detectors --config configs/detector_training.yaml
+```
+
+Optional override example:
+
+```bash
+anpr-train-detectors --config configs/detector_training.yaml --detector vehicle
+```
+
+Evaluate OCR predictions from CSV (`gt_text,pred_text,line_type`):
+
+```bash
+anpr-eval-ocr --input-csv eval/ocr_predictions.csv --output-json eval/ocr_metrics_summary.json
+```
+
 ## Docker
 
 Build image:

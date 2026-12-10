@@ -32,3 +32,8 @@ data_root/
 # OS / editor
 .DS_Store
 .vscode/*.log
+
+# YOLO datasets
+*.yaml
+export_summary.json
+*.txt
