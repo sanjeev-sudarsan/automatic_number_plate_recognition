@@ -14,6 +14,9 @@ anpr-eda = "cli.run_eda:main"
 anpr-fiftyone-session = "cli.launch_fiftyone_session:main"
 anpr-prepare-data = "cli.prepare_training_data:main"
 anpr-train-detectors = "cli.train_detectors:main"
+anpr-train-ocr = "cli.train_ocr:main"
+anpr-run-ocr = "cli.run_ocr:main"
+anpr-prepare-ocr-eval = "cli.prepare_ocr_eval_data:main"
 anpr-eval-ocr = "cli.eval_ocr:main"
 anpr-eval-detectors = "cli.eval_detectors:main"
 anpr-eval-summary = "cli.eval_summary:main"
@@ -22,7 +25,7 @@ anpr-eval-summary = "cli.eval_summary:main"
 include-package-data = true
 
 [tool.setuptools.packages.find]
-include = ["data*", "eda*", "scripts*", "cli*", "train*", "eval*"]
+include = ["data*", "eda*", "scripts*", "cli*", "train*", "eval*", "models*"]
 
 [tool.black]
 line-length = 100

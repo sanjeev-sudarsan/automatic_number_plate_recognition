@@ -111,7 +111,25 @@ Optional override example:
 anpr-train-detectors --config configs/detector_training.yaml --detector vehicle
 ```
 
-Evaluate OCR predictions from CSV (`gt_text,pred_text,line_type`):
+Train OCR model checkpoint from plate image crops + ground-truth labels:
+
+```bash
+anpr-train-ocr --config configs/ocr_training.yaml
+```
+
+Run OCR inference from parsed plate crops and emit eval-ready predictions CSV:
+
+```bash
+anpr-run-ocr --model-path models/ocr/crnn_ocr.pt --output-csv eval/ocr_predictions.csv
+```
+
+Optional: if you have external OCR predictions, normalize to eval format via:
+
+```bash
+anpr-prepare-ocr-eval --predictions-csv eval/ocr_predictions_raw.csv --output-csv eval/ocr_predictions.csv
+```
+
+Then evaluate OCR predictions (`gt_text,pred_text,line_type`):
 
 ```bash
 anpr-eval-ocr --input-csv eval/ocr_predictions.csv --output-json eval/ocr_metrics_summary.json

@@ -6,8 +6,12 @@ This directory contains Phase 2 metric utilities and evaluation entrypoints.
 
 - OCR metric primitives:
 	- `eval/ocr_metrics.py`
+- OCR eval-input helpers:
+	- `eval/ocr_eval_input.py`
 - OCR evaluation CLI:
 	- `cli/eval_ocr.py`
+- OCR eval-input preparation CLI:
+	- `cli/prepare_ocr_eval_data.py`
 - Detector metric primitives:
 	- `eval/detector_metrics.py`
 - Detector evaluation CLI:
@@ -18,6 +22,31 @@ This directory contains Phase 2 metric utilities and evaluation entrypoints.
 	- `cli/eval_summary.py`
 
 ## OCR Evaluation Input
+
+OCR-side workflow now trains and runs a lightweight CRNN + CTC recognizer:
+
+```bash
+anpr-train-ocr --config configs/ocr_training.yaml
+anpr-run-ocr --model-path models/ocr/crnn_ocr.pt --output-csv eval/ocr_predictions.csv
+```
+
+`anpr-run-ocr` already writes the required CSV with columns:
+
+- `gt_text`
+- `pred_text`
+- `line_type`
+
+If you are evaluating predictions produced outside this repo,
+`anpr-prepare-ocr-eval` builds the required evaluation CSV by joining:
+
+- ground-truth OCR labels from `plate_detection_ocr` parsing
+- your model prediction CSV (default columns: `file_path`, `pred_text`)
+
+Run (external-predictions path):
+
+```bash
+anpr-prepare-ocr-eval --predictions-csv eval/ocr_predictions_raw.csv --output-csv eval/ocr_predictions.csv
+```
 
 `anpr-eval-ocr` expects a CSV with columns:
 
