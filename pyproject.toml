@@ -15,6 +15,7 @@ anpr-fiftyone-session = "cli.launch_fiftyone_session:main"
 anpr-prepare-data = "cli.prepare_training_data:main"
 anpr-train-detectors = "cli.train_detectors:main"
 anpr-eval-ocr = "cli.eval_ocr:main"
+anpr-eval-detectors = "cli.eval_detectors:main"
 
 [tool.setuptools]
 include-package-data = true

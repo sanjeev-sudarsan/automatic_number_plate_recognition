@@ -117,6 +117,12 @@ Evaluate OCR predictions from CSV (`gt_text,pred_text,line_type`):
 anpr-eval-ocr --input-csv eval/ocr_predictions.csv --output-json eval/ocr_metrics_summary.json
 ```
 
+Summarize detector training metrics from Ultralytics run outputs:
+
+```bash
+anpr-eval-detectors --project-dir models/training_runs --output-json eval/detector_metrics_summary.json
+```
+
 ## Docker
 
 Build image:
