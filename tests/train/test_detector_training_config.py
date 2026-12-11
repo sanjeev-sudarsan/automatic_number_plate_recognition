@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from train.training_config import apply_training_overrides, load_training_config
+from train.detector_training_config import apply_training_overrides, load_training_config
 
 
 def test_load_training_config_reads_yaml_values(tmp_path: Path):
