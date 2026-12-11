@@ -123,6 +123,12 @@ Summarize detector training metrics from Ultralytics run outputs:
 anpr-eval-detectors --project-dir models/training_runs --output-json eval/detector_metrics_summary.json
 ```
 
+Build one consolidated evaluation summary JSON from detector + OCR outputs:
+
+```bash
+anpr-eval-summary --detector-json eval/detector_metrics_summary.json --ocr-json eval/ocr_metrics_summary.json --output-json eval/evaluation_summary.json
+```
+
 ## Docker
 
 Build image:
