@@ -11,7 +11,7 @@ from pathlib import Path
 
 from ultralytics import YOLO
 
-from train.training_config import apply_training_overrides, load_training_config
+from train.detector_training_config import apply_training_overrides, load_training_config
 
 logging.basicConfig(
     level=logging.INFO,
