@@ -20,12 +20,15 @@ def _write_results_csv(path: Path) -> None:
 
 
 def test_summarize_detector_run_uses_last_row(tmp_path: Path):
+    # Arrange
     run_dir = tmp_path / "vehicle_detector"
     run_dir.mkdir(parents=True)
     _write_results_csv(run_dir / "results.csv")
 
+    # Act
     summary = summarize_detector_run(run_dir)
 
+    # Assert
     assert summary["epochs_completed"] == 2
     assert summary["metrics/precision(B)"] == 0.4
     assert summary["metrics/recall(B)"] == 0.5
@@ -34,6 +37,7 @@ def test_summarize_detector_run_uses_last_row(tmp_path: Path):
 
 
 def test_summarize_detector_runs_handles_vehicle_and_plate(tmp_path: Path):
+    # Arrange
     vehicle_dir = tmp_path / "vehicle_detector"
     plate_dir = tmp_path / "plate_detector"
     vehicle_dir.mkdir(parents=True)
@@ -41,16 +45,20 @@ def test_summarize_detector_runs_handles_vehicle_and_plate(tmp_path: Path):
     _write_results_csv(vehicle_dir / "results.csv")
     _write_results_csv(plate_dir / "results.csv")
 
+    # Act
     summary = summarize_detector_runs(tmp_path, ["vehicle", "plate"])
 
+    # Assert
     assert set(summary.keys()) == {"vehicle", "plate"}
     assert summary["vehicle"]["epochs_completed"] == 2
     assert summary["plate"]["epochs_completed"] == 2
 
 
 def test_summarize_detector_run_requires_results_csv(tmp_path: Path):
+    # Arrange
     run_dir = tmp_path / "vehicle_detector"
     run_dir.mkdir(parents=True)
 
+    # Act / Assert
     with pytest.raises(FileNotFoundError, match="results.csv"):
         summarize_detector_run(run_dir)
