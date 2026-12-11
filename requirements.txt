@@ -8,6 +8,7 @@ Pillow>=10.4
 imagehash>=4.3
 tqdm>=4.66
 ultralytics>=8.2
+torch>=2.2
 
 # Code quality & testing
 pytest>=8.3
