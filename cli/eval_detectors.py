@@ -5,7 +5,7 @@ It loads metrics already produced by Ultralytics training runs and writes a
 consolidated JSON summary.
 
 Usage:
-    anpr-eval-detectors --project-dir models/training_runs
+    anpr-eval-detectors --project-dir training_runs
 """
 
 import argparse
@@ -26,7 +26,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse CLI arguments for detector-run metric summarization."""
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--project-dir", default="models/training_runs")
+    parser.add_argument("--project-dir", default="training_runs")
     parser.add_argument("--detector", choices=["vehicle", "plate", "both"], default="both")
     parser.add_argument("--output-json", default="artifacts/eval/detector_metrics_summary.json")
     return parser.parse_args(argv)
