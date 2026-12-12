@@ -2,33 +2,34 @@ from pathlib import Path
 
 from cli.run_ocr import main
 from data.schemas import BoundingBox
+from models.fast_plate_ocr_model import FastPlateOCRSpec
 from train.ocr_training import OCRSample
 
 
 def test_run_ocr_cli_writes_corrected_predictions(monkeypatch, tmp_path: Path):
     # Arrange
-    model_path = tmp_path / "ocr_model.pt"
-    model_path.write_bytes(b"mock")
+    model_path = tmp_path / "ocr_model.json"
+    model_path.write_text("{}", encoding="utf-8")
 
     image_path = tmp_path / "img1.jpg"
     image_path.write_bytes(b"img")
 
     output_csv = tmp_path / "ocr_predictions.csv"
 
-    class FakeModel:
-        def to(self, _device):
-            return self
-
-    class FakeMetadata:
-        charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-        image_width = 128
-        image_height = 32
-
     monkeypatch.setattr(
-        "cli.run_ocr.load_ocr_checkpoint",
-        lambda _path: (FakeModel(), FakeMetadata()),
+        "cli.run_ocr.load_fast_plate_ocr_spec",
+        lambda _path: FastPlateOCRSpec(
+            model_type="fast-plate-ocr",
+            hub_ocr_model=None,
+            device="cpu",
+            onnx_model_path=str(tmp_path / "best.onnx"),
+            plate_config_path=str(tmp_path / "plate_config.yaml"),
+        ),
     )
-    monkeypatch.setattr("cli.run_ocr.resolve_inference_device", lambda _device: "cpu")
+    monkeypatch.setattr(
+        "cli.run_ocr.create_fast_plate_recognizer_from_spec",
+        lambda *_args, **_kwargs: object(),
+    )
     monkeypatch.setattr("cli.run_ocr.load_dataset_config", lambda **_kwargs: object())
     monkeypatch.setattr(
         "cli.run_ocr.build_ocr_samples",
@@ -42,10 +43,10 @@ def test_run_ocr_cli_writes_corrected_predictions(monkeypatch, tmp_path: Path):
         ],
     )
     monkeypatch.setattr(
-        "cli.run_ocr.sample_to_tensor",
+        "cli.run_ocr.sample_to_rgb_array",
         lambda *_args, **_kwargs: object(),
     )
-    monkeypatch.setattr("cli.run_ocr.predict_text", lambda *_args, **_kwargs: "KA01AB1234")
+    monkeypatch.setattr("cli.run_ocr.predict_plate_text", lambda *_args, **_kwargs: "KA01AB1234")
 
     class FakeParseResult:
         records = []

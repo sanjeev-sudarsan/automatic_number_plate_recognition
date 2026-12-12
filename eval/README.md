@@ -23,11 +23,11 @@ This directory contains Phase 2 metric utilities and evaluation entrypoints.
 
 ## OCR Evaluation Input
 
-OCR-side workflow now trains and runs a lightweight CRNN + CTC recognizer:
+OCR-side workflow now prepares and runs a fast-plate-ocr recognizer:
 
 ```bash
 anpr-train-ocr --config configs/ocr_training.yaml
-anpr-run-ocr --model-path models/ocr/crnn_ocr.pt --output-csv eval/ocr_predictions.csv
+anpr-run-ocr --model-path models/ocr/fast_plate_ocr_model.json --output-csv eval/ocr_predictions.csv
 ```
 
 `anpr-run-ocr` already writes the required CSV with columns:

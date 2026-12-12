@@ -1,0 +1,30 @@
+model_type: fast-plate-ocr
+# Output paths for the trained model and its associated config files. These are used by the training script to save the trained model and by the inference script to load the model for predictions.
+model_output_path: /home/ubuntu/dev_ws/training_runs/ocr/fast_plate_ocr_model.json
+prepared_dataset_dir: /home/ubuntu/dev_ws/training_data/ocr_prepared
+training_output_dir: /home/ubuntu/dev_ws/training_runs/ocr/trained_models
+
+# Path to the directory containing the training configuration file. This is used to resolve relative paths in the configuration.
+model_config_path: /home/ubuntu/dev_ws/training_runs/ocr/assets/cct_xs_v1_global_model_config.yaml
+plate_config_path: /home/ubuntu/dev_ws/training_runs/ocr/assets/cct_xs_v1_global_plate_config.yaml
+weights_path: /home/ubuntu/dev_ws/training_runs/ocr/assets/cct_xs_v1_global.keras
+
+# URLs to download the model configuration, plate configuration, and weights. These are used by the training script to fetch the necessary files if they are not already present locally.
+model_config_url: https://github.com/ankandrew/fast-plate-ocr/releases/download/arg-plates/cct_xs_v1_global_model_config.yaml
+plate_config_url: https://github.com/ankandrew/fast-plate-ocr/releases/download/arg-plates/cct_xs_v1_global_plate_config.yaml
+weights_url: https://github.com/ankandrew/fast-plate-ocr/releases/download/arg-plates/cct_xs_v1_global.keras
+
+# Hyperparameters for training the OCR model.
+val_split: 0.1
+split_seed: 42
+epochs: 30
+batch_size: 32
+learning_rate: 0.0005
+weight_decay: 0.0005
+label_smoothing: 0.0
+validation_mode: warn
+
+device: cpu # Fix GPU memory issues on devcontainer; change to "cuda" for GPU training
+keras_backend: tensorflow
+tf_cpp_min_log_level: "2"
+only_valid_format: true

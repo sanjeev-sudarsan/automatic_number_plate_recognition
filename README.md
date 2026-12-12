@@ -111,16 +111,18 @@ Optional override example:
 anpr-train-detectors --config configs/detector_training.yaml --detector vehicle
 ```
 
-Train OCR model checkpoint from plate image crops + ground-truth labels:
+Prepare fast-plate-ocr backend artifact from config:
 
 ```bash
 anpr-train-ocr --config configs/ocr_training.yaml
 ```
 
+This verifies backend availability and writes model-spec artifact used by inference.
+
 Run OCR inference from parsed plate crops and emit eval-ready predictions CSV:
 
 ```bash
-anpr-run-ocr --model-path models/ocr/crnn_ocr.pt --output-csv eval/ocr_predictions.csv
+anpr-run-ocr --model-path models/ocr/fast_plate_ocr_model.json --output-csv eval/ocr_predictions.csv
 ```
 
 Optional: if you have external OCR predictions, normalize to eval format via:

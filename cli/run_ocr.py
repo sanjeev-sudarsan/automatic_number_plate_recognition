@@ -1,7 +1,8 @@
-"""Run trained OCR model on parsed plate crops and write evaluation CSV.
+"""Run fast-plate-ocr on parsed plate crops and write evaluation CSV.
 
 Usage:
-    anpr-run-ocr --model-path models/ocr/crnn_ocr.pt --output-csv eval/ocr_predictions.csv
+    anpr-run-ocr --model-path models/ocr/fast_plate_ocr_model.json \
+        --output-csv eval/ocr_predictions.csv
 """
 
 import argparse
@@ -11,12 +12,14 @@ from pathlib import Path
 
 from data.config import load_dataset_config
 from data.parsers.anpr_voc import parse_plate_detection_ocr_dataset
-from models.ocr_model import OCRCodec, load_ocr_checkpoint
+from models.fast_plate_ocr_model import (
+    create_fast_plate_recognizer_from_spec,
+    load_fast_plate_ocr_spec,
+    predict_plate_text,
+)
 from train.ocr_training import (
     build_ocr_samples,
-    predict_text,
-    resolve_inference_device,
-    sample_to_tensor,
+    sample_to_rgb_array,
 )
 
 logging.basicConfig(
@@ -42,11 +45,14 @@ def main(argv: list[str] | None = None) -> int:
     """Run OCR model over parsed plate crops and write eval-ready predictions CSV."""
 
     args = _parse_args(argv)
-    model, metadata = load_ocr_checkpoint(Path(args.model_path))
-    codec = OCRCodec(metadata.charset)
-    device = resolve_inference_device(args.device)
-    model.to(device)
+    # Resolve OCR backend/model from saved training/inference spec.
+    model_spec = load_fast_plate_ocr_spec(Path(args.model_path))
+    recognizer = create_fast_plate_recognizer_from_spec(
+        model_spec,
+        device_override=(args.device if args.device != "auto" else None),
+    )
 
+    # Parse ANPR dataset and flatten into OCR-ready crop samples.
     dataset_config = load_dataset_config(data_root_override=args.data_root)
     parse_result = parse_plate_detection_ocr_dataset(dataset_config)
     samples = build_ocr_samples(
@@ -59,12 +65,9 @@ def main(argv: list[str] | None = None) -> int:
 
     corrected_rows: list[dict[str, str]] = []
     for sample in samples:
-        image_tensor = sample_to_tensor(
-            sample,
-            image_width=metadata.image_width,
-            image_height=metadata.image_height,
-        )
-        pred_text = predict_text(model, codec, image_tensor, device=device)
+        # Crop each plate region and run OCR on the crop.
+        image_array = sample_to_rgb_array(sample)
+        pred_text = predict_plate_text(recognizer, image_array)
         corrected_rows.append(
             {
                 "gt_text": sample.plate_text,
@@ -73,6 +76,7 @@ def main(argv: list[str] | None = None) -> int:
             }
         )
 
+    # Persist in evaluator-compatible schema: gt_text,pred_text,line_type.
     with output_path.open("w", encoding="utf-8", newline="") as output_handle:
         writer = csv.DictWriter(output_handle, fieldnames=["gt_text", "pred_text", "line_type"])
         writer.writeheader()

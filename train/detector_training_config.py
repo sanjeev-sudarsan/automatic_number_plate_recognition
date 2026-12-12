@@ -21,13 +21,13 @@ class TrainingConfig:
     """Typed settings required for detector training from prepared datasets."""
 
     detector: str
-    prepared_dir: Path
+    prepared_datasets_dir: Path
     project_dir: Path
     epochs: int
     imgsz: int
     batch: int
     device: str
-    vehicle_model: str
+    detector_model: str
     plate_model: str
 
 
@@ -73,8 +73,8 @@ def load_training_config(
 
     config = TrainingConfig(
         detector=str(raw.get("detector", "both")),
-        prepared_dir=_resolve_path(
-            str(raw.get("prepared_dir", "training_data")),
+        prepared_datasets_dir=_resolve_path(
+            str(raw.get("prepared_datasets_dir", "training_data")),
             base_dir=config_dir,
         ),
         project_dir=_resolve_path(
@@ -85,7 +85,7 @@ def load_training_config(
         imgsz=int(raw.get("imgsz", 960)),
         batch=int(raw.get("batch", 8)),
         device=str(raw.get("device", "0")),
-        vehicle_model=str(raw.get("vehicle_model", "yolov8n.pt")),
+        detector_model=str(raw.get("detector_model", raw.get("vehicle_model", "yolov8n.pt"))),
         plate_model=str(raw.get("plate_model", "yolov8n.pt")),
     )
 
@@ -97,7 +97,7 @@ def apply_training_overrides(
     config: TrainingConfig,
     *,
     detector: str | None = None,
-    prepared_dir: Path | None = None,
+    prepared_datasets_dir: Path | None = None,
     project_dir: Path | None = None,
 ) -> TrainingConfig:
     """Apply optional CLI overrides on top of a loaded training config."""
@@ -105,7 +105,11 @@ def apply_training_overrides(
     updated = replace(
         config,
         detector=detector or config.detector,
-        prepared_dir=(prepared_dir.expanduser().resolve() if prepared_dir else config.prepared_dir),
+        prepared_datasets_dir=(
+            prepared_datasets_dir.expanduser().resolve()
+            if prepared_datasets_dir
+            else config.prepared_datasets_dir
+        ),
         project_dir=(project_dir.expanduser().resolve() if project_dir else config.project_dir),
     )
     _validate_config(updated)

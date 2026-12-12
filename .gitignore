@@ -34,9 +34,8 @@ data_root/
 .vscode/*.log
 
 # YOLO datasets
-*.yaml
-export_summary.json
-*.txt
-
 training_data
+*.pt
+
+# Training runs
 training_runs

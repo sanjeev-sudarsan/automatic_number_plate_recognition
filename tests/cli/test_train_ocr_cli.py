@@ -1,11 +1,25 @@
 from pathlib import Path
 
 from data.schemas import BoundingBox, LineCount, PlateAnnotation, PlateImageRecord
+from train.ocr_training import OCRPreparedDataset
 
 
 def test_train_ocr_cli_writes_model_artifact(monkeypatch, tmp_path: Path):
     # Arrange
-    output_model = tmp_path / "ocr_model.pt"
+    output_model = tmp_path / "ocr_model.json"
+    training_output_dir = tmp_path / "trained_models"
+    latest_run_dir = training_output_dir / "2026-12-12_00-00-00"
+    latest_run_dir.mkdir(parents=True, exist_ok=True)
+    (latest_run_dir / "best.keras").write_bytes(b"keras")
+    (latest_run_dir / "best.onnx").write_bytes(b"onnx")
+
+    model_config_path = tmp_path / "assets" / "model_config.yaml"
+    plate_config_path = tmp_path / "assets" / "plate_config.yaml"
+    weights_path = tmp_path / "assets" / "model.keras"
+    model_config_path.parent.mkdir(parents=True, exist_ok=True)
+    model_config_path.write_text("x: 1\n", encoding="utf-8")
+    plate_config_path.write_text("x: 1\n", encoding="utf-8")
+    weights_path.write_bytes(b"weights")
 
     class FakeParseResult:
         def __init__(self, records_value):
@@ -35,17 +49,27 @@ def test_train_ocr_cli_writes_model_artifact(monkeypatch, tmp_path: Path):
         train_ocr,
         "load_ocr_training_config",
         lambda _path: OCRTrainingConfig(
-            model_type="crnn-ctc",
+            model_type="fast-plate-ocr",
             model_output_path=output_model,
-            charset="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
-            image_width=128,
-            image_height=32,
-            max_label_length=12,
-            batch_size=2,
-            epochs=1,
+            prepared_dataset_dir=tmp_path / "prepared_dataset",
+            training_output_dir=training_output_dir,
+            model_config_path=model_config_path,
+            plate_config_path=plate_config_path,
+            weights_path=weights_path,
+            model_config_url=None,
+            plate_config_url=None,
+            weights_url=None,
+            val_split=0.1,
+            split_seed=42,
+            epochs=2,
+            batch_size=4,
             learning_rate=0.001,
             weight_decay=0.0001,
+            label_smoothing=0.0,
+            validation_mode="warn",
             device="cpu",
+            keras_backend="tensorflow",
+            tf_cpp_min_log_level="2",
             only_valid_format=True,
         ),
     )
@@ -57,8 +81,35 @@ def test_train_ocr_cli_writes_model_artifact(monkeypatch, tmp_path: Path):
     )
     monkeypatch.setattr(
         train_ocr,
-        "train_ocr_crnn_model",
-        lambda _samples, config: output_model.write_bytes(b"ocr-checkpoint"),
+        "_ensure_file_from_url",
+        lambda path, _url: path,
+    )
+    monkeypatch.setattr(train_ocr, "_assert_finetune_dependencies", lambda: None)
+    monkeypatch.setattr(
+        train_ocr,
+        "export_fast_plate_ocr_dataset",
+        lambda *_args, **_kwargs: OCRPreparedDataset(
+            dataset_dir=tmp_path / "prepared_dataset",
+            train_csv_path=tmp_path / "prepared_dataset" / "train_annotations.csv",
+            val_csv_path=tmp_path / "prepared_dataset" / "val_annotations.csv",
+            train_samples=1,
+            val_samples=1,
+        ),
+    )
+    monkeypatch.setattr(
+        train_ocr,
+        "_run_fast_plate_ocr_command",
+        lambda *_args, **_kwargs: None,
+    )
+    monkeypatch.setattr(
+        train_ocr,
+        "_find_latest_training_run",
+        lambda _path: latest_run_dir,
+    )
+    monkeypatch.setattr(
+        train_ocr,
+        "save_fast_plate_ocr_spec",
+        lambda _spec, _output: output_model.write_text("{}", encoding="utf-8"),
     )
 
     # Act

@@ -1,0 +1,9 @@
+detector: vehicle  # plate # vehicle
+prepared_datasets_dir: /home/ubuntu/dev_ws/training_data/
+project_dir: /home/ubuntu/dev_ws/training_runs/
+epochs: 20 # 30
+imgsz: 640
+batch: 16
+device: "0"
+detector_model: /home/ubuntu/dev_ws/training_runs/vehicle_detector/weights/last.pt
+plate_model: yolov8n.pt

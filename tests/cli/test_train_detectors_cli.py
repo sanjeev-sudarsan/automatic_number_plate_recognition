@@ -11,10 +11,10 @@ def _write_yaml(path: Path, content: str) -> None:
 
 def test_train_detectors_cli_trains_only_selected_detector(monkeypatch, tmp_path: Path):
     # Arrange
-    prepared_dir = tmp_path / "prepared"
+    prepared_datasets_dir = tmp_path / "prepared"
     project_dir = tmp_path / "runs"
-    vehicle_yaml = prepared_dir / "vehicle_detection" / "dataset_vehicle.yaml"
-    plate_yaml = prepared_dir / "plate_detection" / "dataset_plate.yaml"
+    vehicle_yaml = prepared_datasets_dir / "vehicle_detection" / "dataset_vehicle.yaml"
+    plate_yaml = prepared_datasets_dir / "plate_detection" / "dataset_plate.yaml"
     _write_yaml(vehicle_yaml, "path: /tmp\ntrain: images/train\nval: images/val\nnames: [car]\n")
     _write_yaml(plate_yaml, "path: /tmp\ntrain: images/train\nval: images/val\nnames: [plate]\n")
 
@@ -24,13 +24,13 @@ def test_train_detectors_cli_trains_only_selected_detector(monkeypatch, tmp_path
         "\n".join(
             [
                 "detector: both",
-                f"prepared_dir: {prepared_dir}",
+                f"prepared_datasets_dir: {prepared_datasets_dir}",
                 f"project_dir: {project_dir}",
                 "epochs: 3",
                 "imgsz: 640",
                 "batch: 2",
                 "device: cpu",
-                "vehicle_model: vehicle_model.pt",
+                "detector_model: vehicle_model.pt",
                 "plate_model: plate_model.pt",
             ]
         )
