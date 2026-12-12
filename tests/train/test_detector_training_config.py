@@ -17,7 +17,7 @@ def test_load_training_config_reads_yaml_values(tmp_path: Path):
                 "imgsz: 640",
                 "batch: 4",
                 "device: cpu",
-                "detector_model: custom_vehicle.pt",
+                "vehicle_model: custom_vehicle.pt",
                 "plate_model: custom_plate.pt",
             ]
         ),
@@ -33,7 +33,7 @@ def test_load_training_config_reads_yaml_values(tmp_path: Path):
     assert config.imgsz == 640
     assert config.batch == 4
     assert config.device == "cpu"
-    assert config.detector_model == "custom_vehicle.pt"
+    assert config.vehicle_model == "custom_vehicle.pt"
     assert config.plate_model == "custom_plate.pt"
 
 

@@ -72,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
     detector_configs = {
         "vehicle": {
             "yaml": prepared_datasets_dir / "vehicle_detection" / "dataset_vehicle.yaml",
-            "model": training_config.detector_model,
+            "model": training_config.vehicle_model,
             "run_name": "vehicle_detector",
         },
         "plate": {

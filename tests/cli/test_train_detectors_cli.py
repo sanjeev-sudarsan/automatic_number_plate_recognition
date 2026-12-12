@@ -30,7 +30,7 @@ def test_train_detectors_cli_trains_only_selected_detector(monkeypatch, tmp_path
                 "imgsz: 640",
                 "batch: 2",
                 "device: cpu",
-                "detector_model: vehicle_model.pt",
+                "vehicle_model: vehicle_model.pt",
                 "plate_model: plate_model.pt",
             ]
         )

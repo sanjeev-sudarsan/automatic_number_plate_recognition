@@ -27,7 +27,7 @@ class TrainingConfig:
     imgsz: int
     batch: int
     device: str
-    detector_model: str
+    vehicle_model: str
     plate_model: str
 
 
@@ -85,7 +85,7 @@ def load_training_config(
         imgsz=int(raw.get("imgsz", 960)),
         batch=int(raw.get("batch", 8)),
         device=str(raw.get("device", "0")),
-        detector_model=str(raw.get("detector_model", raw.get("vehicle_model", "yolov8n.pt"))),
+        vehicle_model=str(raw.get("vehicle_model", "yolov8n.pt")),
         plate_model=str(raw.get("plate_model", "yolov8n.pt")),
     )
 
