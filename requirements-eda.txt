@@ -1,0 +1,10 @@
+# EDA-only runtime dependencies
+fiftyone>=1.0,<2.0
+pandas>=2.2
+matplotlib>=3.9
+Jinja2>=3.1
+PyYAML>=6.0
+Pillow>=10.4
+imagehash>=4.3
+tqdm>=4.66
+opencv-python-headless<5
