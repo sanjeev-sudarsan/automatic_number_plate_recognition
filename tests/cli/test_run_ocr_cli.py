@@ -20,9 +20,8 @@ def test_run_ocr_cli_writes_corrected_predictions(monkeypatch, tmp_path: Path):
         "cli.run_ocr.load_fast_plate_ocr_spec",
         lambda _path: FastPlateOCRSpec(
             model_type="fast-plate-ocr",
-            hub_ocr_model=None,
             device="cpu",
-            onnx_model_path=str(tmp_path / "best.onnx"),
+            keras_model_path=str(tmp_path / "best.keras"),
             plate_config_path=str(tmp_path / "plate_config.yaml"),
         ),
     )

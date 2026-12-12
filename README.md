@@ -122,31 +122,31 @@ This verifies backend availability and writes model-spec artifact used by infere
 Run OCR inference from parsed plate crops and emit eval-ready predictions CSV:
 
 ```bash
-anpr-run-ocr --model-path models/ocr/fast_plate_ocr_model.json --output-csv eval/ocr_predictions.csv
+anpr-run-ocr --model-path models/ocr/fast_plate_ocr_model.json --output-csv artifacts/eval/ocr_predictions.csv
 ```
 
 Optional: if you have external OCR predictions, normalize to eval format via:
 
 ```bash
-anpr-prepare-ocr-eval --predictions-csv eval/ocr_predictions_raw.csv --output-csv eval/ocr_predictions.csv
+anpr-prepare-ocr-eval --predictions-csv artifacts/eval/ocr_predictions_raw.csv --output-csv artifacts/eval/ocr_predictions.csv
 ```
 
 Then evaluate OCR predictions (`gt_text,pred_text,line_type`):
 
 ```bash
-anpr-eval-ocr --input-csv eval/ocr_predictions.csv --output-json eval/ocr_metrics_summary.json
+anpr-eval-ocr --input-csv artifacts/eval/ocr_predictions.csv --output-json artifacts/eval/ocr_metrics_summary.json
 ```
 
 Summarize detector training metrics from Ultralytics run outputs:
 
 ```bash
-anpr-eval-detectors --project-dir models/training_runs --output-json eval/detector_metrics_summary.json
+anpr-eval-detectors --project-dir models/training_runs --output-json artifacts/eval/detector_metrics_summary.json
 ```
 
 Build one consolidated evaluation summary JSON from detector + OCR outputs:
 
 ```bash
-anpr-eval-summary --detector-json eval/detector_metrics_summary.json --ocr-json eval/ocr_metrics_summary.json --output-json eval/evaluation_summary.json
+anpr-eval-summary --detector-json artifacts/eval/detector_metrics_summary.json --ocr-json artifacts/eval/ocr_metrics_summary.json --output-json artifacts/eval/evaluation_summary.json
 ```
 
 ## Docker

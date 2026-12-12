@@ -2,7 +2,7 @@
 
 Usage:
     anpr-run-ocr --model-path models/ocr/fast_plate_ocr_model.json \
-        --output-csv eval/ocr_predictions.csv
+        --output-csv artifacts/eval/ocr_predictions.csv
 """
 
 import argparse
@@ -34,7 +34,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model-path", required=True)
-    parser.add_argument("--output-csv", default="eval/ocr_predictions.csv")
+    parser.add_argument("--output-csv", default="artifacts/eval/ocr_predictions.csv")
     parser.add_argument("--data-root", default=None)
     parser.add_argument("--device", default="auto")
     parser.add_argument("--include-invalid-format", action="store_true")

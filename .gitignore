@@ -18,6 +18,7 @@ reports/figures/
 reports/*.html
 reports/*.json
 !reports/.gitkeep
+artifacts/
 
 # Datasets (never commit raw data)
 datasets/

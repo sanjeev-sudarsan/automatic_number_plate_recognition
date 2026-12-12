@@ -28,7 +28,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project-dir", default="models/training_runs")
     parser.add_argument("--detector", choices=["vehicle", "plate", "both"], default="both")
-    parser.add_argument("--output-json", default="eval/detector_metrics_summary.json")
+    parser.add_argument("--output-json", default="artifacts/eval/detector_metrics_summary.json")
     return parser.parse_args(argv)
 
 

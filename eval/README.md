@@ -2,6 +2,8 @@
 
 This directory contains Phase 2 metric utilities and evaluation entrypoints.
 
+Generated evaluation artifacts are written under `artifacts/eval/`.
+
 ## Implemented in MVP
 
 - OCR metric primitives:
@@ -27,7 +29,7 @@ OCR-side workflow now prepares and runs a fast-plate-ocr recognizer:
 
 ```bash
 anpr-train-ocr --config configs/ocr_training.yaml
-anpr-run-ocr --model-path models/ocr/fast_plate_ocr_model.json --output-csv eval/ocr_predictions.csv
+anpr-run-ocr --model-path models/ocr/fast_plate_ocr_model.json --output-csv artifacts/eval/ocr_predictions.csv
 ```
 
 `anpr-run-ocr` already writes the required CSV with columns:
@@ -45,7 +47,7 @@ If you are evaluating predictions produced outside this repo,
 Run (external-predictions path):
 
 ```bash
-anpr-prepare-ocr-eval --predictions-csv eval/ocr_predictions_raw.csv --output-csv eval/ocr_predictions.csv
+anpr-prepare-ocr-eval --predictions-csv artifacts/eval/ocr_predictions_raw.csv --output-csv artifacts/eval/ocr_predictions.csv
 ```
 
 `anpr-eval-ocr` expects a CSV with columns:
@@ -66,7 +68,7 @@ DL5SAA0001,DL5SAA0001,2-line
 Run:
 
 ```bash
-anpr-eval-ocr --input-csv eval/ocr_predictions.csv --output-json eval/ocr_metrics_summary.json
+anpr-eval-ocr --input-csv artifacts/eval/ocr_predictions.csv --output-json artifacts/eval/ocr_metrics_summary.json
 ```
 
 Outputs include:
@@ -86,7 +88,7 @@ Outputs include:
 Run:
 
 ```bash
-anpr-eval-detectors --project-dir models/training_runs --output-json eval/detector_metrics_summary.json
+anpr-eval-detectors --project-dir models/training_runs --output-json artifacts/eval/detector_metrics_summary.json
 ```
 
 Outputs include last-epoch values for:
@@ -102,7 +104,7 @@ Outputs include last-epoch values for:
 Run:
 
 ```bash
-anpr-eval-summary --detector-json eval/detector_metrics_summary.json --ocr-json eval/ocr_metrics_summary.json --output-json eval/evaluation_summary.json
+anpr-eval-summary --detector-json artifacts/eval/detector_metrics_summary.json --ocr-json artifacts/eval/ocr_metrics_summary.json --output-json artifacts/eval/evaluation_summary.json
 ```
 
 Output includes:

@@ -11,7 +11,6 @@ def test_train_ocr_cli_writes_model_artifact(monkeypatch, tmp_path: Path):
     latest_run_dir = training_output_dir / "2026-12-12_00-00-00"
     latest_run_dir.mkdir(parents=True, exist_ok=True)
     (latest_run_dir / "best.keras").write_bytes(b"keras")
-    (latest_run_dir / "best.onnx").write_bytes(b"onnx")
 
     model_config_path = tmp_path / "assets" / "model_config.yaml"
     plate_config_path = tmp_path / "assets" / "plate_config.yaml"

@@ -2,8 +2,8 @@
 
 Usage:
     anpr-prepare-ocr-eval \
-      --predictions-csv eval/ocr_predictions_raw.csv \
-      --output-csv eval/ocr_predictions.csv
+    --predictions-csv artifacts/eval/ocr_predictions_raw.csv \
+    --output-csv artifacts/eval/ocr_predictions.csv
 """
 
 import argparse
@@ -26,7 +26,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--predictions-csv", required=True)
-    parser.add_argument("--output-csv", default="eval/ocr_predictions.csv")
+    parser.add_argument("--output-csv", default="artifacts/eval/ocr_predictions.csv")
     parser.add_argument("--data-root", default=None)
     parser.add_argument("--pred-path-col", default="file_path")
     parser.add_argument("--pred-text-col", default="pred_text")

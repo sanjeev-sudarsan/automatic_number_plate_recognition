@@ -2,8 +2,8 @@
 
 Usage:
     anpr-eval-summary \
-      --detector-json eval/detector_metrics_summary.json \
-      --ocr-json eval/ocr_metrics_summary.json
+    --detector-json artifacts/eval/detector_metrics_summary.json \
+    --ocr-json artifacts/eval/ocr_metrics_summary.json
 """
 
 import argparse
@@ -24,9 +24,9 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse CLI arguments for consolidated summary generation."""
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--detector-json", default="eval/detector_metrics_summary.json")
-    parser.add_argument("--ocr-json", default="eval/ocr_metrics_summary.json")
-    parser.add_argument("--output-json", default="eval/evaluation_summary.json")
+    parser.add_argument("--detector-json", default="artifacts/eval/detector_metrics_summary.json")
+    parser.add_argument("--ocr-json", default="artifacts/eval/ocr_metrics_summary.json")
+    parser.add_argument("--output-json", default="artifacts/eval/evaluation_summary.json")
     return parser.parse_args(argv)
 
 

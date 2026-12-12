@@ -1,32 +1,30 @@
 """fast-plate-ocr model-spec and inference helpers."""
 
 import json
+import os
+from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 
 @dataclass(frozen=True)
 class FastPlateOCRSpec:
-    """Serializable artifact describing fast-plate-ocr backend selection."""
+    """Serializable artifact describing fast-plate-ocr model inference config."""
 
     model_type: str
-    hub_ocr_model: str | None
     device: str
-    onnx_model_path: str | None = None
-    keras_model_path: str | None = None
-    plate_config_path: str | None = None
+    keras_model_path: str
+    plate_config_path: str
 
 
 def _validate_spec(spec: FastPlateOCRSpec) -> None:
-    has_hub_model = bool(spec.hub_ocr_model)
-    has_onnx_model = bool(spec.onnx_model_path) and bool(spec.plate_config_path)
     has_keras_model = bool(spec.keras_model_path) and bool(spec.plate_config_path)
-    if not has_hub_model and not has_onnx_model and not has_keras_model:
+    if not has_keras_model:
         raise ValueError(
-            "Invalid fast-plate-ocr spec: provide either hub_ocr_model or "
-            "both onnx_model_path and plate_config_path, or both keras_model_path "
-            "and plate_config_path"
+            "Invalid fast-plate-ocr spec: provide both keras_model_path and plate_config_path"
         )
 
 
@@ -39,9 +37,7 @@ def save_fast_plate_ocr_spec(spec: FastPlateOCRSpec, output_path: Path) -> None:
         json.dumps(
             {
                 "model_type": spec.model_type,
-                "hub_ocr_model": spec.hub_ocr_model,
                 "device": spec.device,
-                "onnx_model_path": spec.onnx_model_path,
                 "keras_model_path": spec.keras_model_path,
                 "plate_config_path": spec.plate_config_path,
             },
@@ -55,42 +51,115 @@ def load_fast_plate_ocr_spec(model_path: Path) -> FastPlateOCRSpec:
     """Load fast-plate-ocr backend spec from JSON artifact."""
 
     payload = json.loads(model_path.read_text(encoding="utf-8"))
+    keras_model_path = payload.get("keras_model_path")
+    plate_config_path = payload.get("plate_config_path")
+    if not keras_model_path and payload.get("onnx_model_path"):
+        raise ValueError(
+            "Legacy OCR model spec format detected. "
+            "Re-run OCR training to generate the current model spec."
+        )
     spec = FastPlateOCRSpec(
         model_type=str(payload.get("model_type", "fast-plate-ocr")),
-        hub_ocr_model=(
-            str(payload["hub_ocr_model"]) if payload.get("hub_ocr_model") is not None else None
-        ),
         device=str(payload.get("device", "auto")),
-        onnx_model_path=(
-            str(payload["onnx_model_path"]) if payload.get("onnx_model_path") is not None else None
-        ),
-        keras_model_path=(
-            str(payload["keras_model_path"])
-            if payload.get("keras_model_path") is not None
-            else None
-        ),
-        plate_config_path=(
-            str(payload["plate_config_path"])
-            if payload.get("plate_config_path") is not None
-            else None
-        ),
+        keras_model_path=str(keras_model_path or ""),
+        plate_config_path=str(plate_config_path or ""),
     )
     _validate_spec(spec)
     return spec
 
 
-def create_fast_plate_recognizer(*, hub_ocr_model: str, device: str):
-    """Construct fast-plate-ocr recognizer with requested hub model/device."""
+class _PlateRecognizer:
+    """Recognizer compatible with ``predict_plate_text`` usage."""
 
-    try:
-        from fast_plate_ocr import LicensePlateRecognizer
-    except ModuleNotFoundError as error:
-        raise ModuleNotFoundError(
-            "fast-plate-ocr is not installed with ONNX runtime. "
-            "Install with: pip install 'fast-plate-ocr[onnx]'"
-        ) from error
+    def __init__(
+        self,
+        *,
+        keras_model_path: str,
+        plate_config_path: str,
+        device: str,
+    ) -> None:
+        if device == "cpu":
+            os.environ.setdefault("CUDA_VISIBLE_DEVICES", "-1")
 
-    return LicensePlateRecognizer(hub_ocr_model=hub_ocr_model, device=device)
+        import tensorflow as tf
+        from fast_plate_ocr.inference.config import PlateConfig
+        from fast_plate_ocr.train.model import layers as fpo_layers
+        from keras.models import load_model
+
+        if device == "cpu":
+            with suppress(Exception):
+                tf.config.set_visible_devices([], "GPU")
+
+        self.config = PlateConfig.from_yaml(plate_config_path)
+        custom_objects = {
+            "AddCoords": getattr(fpo_layers, "AddCoords", None),
+            "CoordConv2D": getattr(fpo_layers, "CoordConv2D", None),
+            "MaxBlurPooling2D": getattr(fpo_layers, "MaxBlurPooling2D", None),
+            "SqueezeExcite": getattr(fpo_layers, "SqueezeExcite", None),
+            "DyT": getattr(fpo_layers, "DyT", None),
+            "fast_plate_ocr>AddCoords": getattr(fpo_layers, "AddCoords", None),
+            "fast_plate_ocr>CoordConv2D": getattr(fpo_layers, "CoordConv2D", None),
+            "fast_plate_ocr>MaxBlurPooling2D": getattr(fpo_layers, "MaxBlurPooling2D", None),
+            "fast_plate_ocr>SqueezeExcite": getattr(fpo_layers, "SqueezeExcite", None),
+            "fast_plate_ocr>DyT": getattr(fpo_layers, "DyT", None),
+        }
+        custom_objects = {k: v for k, v in custom_objects.items() if v is not None}
+        self.model = load_model(keras_model_path, compile=False, custom_objects=custom_objects)
+
+    def run(
+        self,
+        source,
+        return_confidence: bool = False,
+        remove_pad_char: bool = True,
+    ):
+        from fast_plate_ocr.core.process import postprocess_output, preprocess_image
+        from fast_plate_ocr.inference.plate_recognizer import _load_image_from_source
+
+        x = _load_image_from_source(source, self.config)
+        x = preprocess_image(x)
+
+        raw_outputs = self.model(x, training=False)
+        plate_output: np.ndarray
+        region_output: np.ndarray | None = None
+
+        if isinstance(raw_outputs, dict):
+            plate_output = np.asarray(raw_outputs.get("plate"))
+            region_tensor = raw_outputs.get("region")
+            region_output = np.asarray(region_tensor) if region_tensor is not None else None
+        elif isinstance(raw_outputs, (list, tuple)):
+            plate_output = np.asarray(raw_outputs[0])
+            if len(raw_outputs) > 1:
+                region_output = np.asarray(raw_outputs[1])
+        else:
+            plate_output = np.asarray(raw_outputs)
+
+        has_region_head = region_output is not None and self.config.has_region_recognition
+        return postprocess_output(
+            model_output=plate_output,
+            max_plate_slots=self.config.max_plate_slots,
+            model_alphabet=self.config.alphabet,
+            pad_char=self.config.pad_char,
+            remove_pad_char=remove_pad_char,
+            return_confidence=return_confidence,
+            return_region=has_region_head,
+            region_output=region_output if has_region_head else None,
+            region_labels=self.config.plate_regions if has_region_head else None,
+        )
+
+
+def create_fast_plate_recognizer(
+    *,
+    keras_model_path: str,
+    plate_config_path: str,
+    device: str,
+):
+    """Construct recognizer from local model/config paths."""
+
+    return _PlateRecognizer(
+        keras_model_path=keras_model_path,
+        plate_config_path=plate_config_path,
+        device=device,
+    )
 
 
 def create_fast_plate_recognizer_from_spec(
@@ -98,32 +167,14 @@ def create_fast_plate_recognizer_from_spec(
     *,
     device_override: str | None = None,
 ):
-    """Construct recognizer from either hub-model or local ONNX model spec."""
-
-    try:
-        from fast_plate_ocr import LicensePlateRecognizer
-    except ModuleNotFoundError as error:
-        raise ModuleNotFoundError(
-            "fast-plate-ocr is not installed with ONNX runtime. "
-            "Install with: pip install 'fast-plate-ocr[onnx]'"
-        ) from error
+    """Construct recognizer from model spec."""
 
     device = device_override or spec.device
-    if spec.onnx_model_path and spec.plate_config_path:
-        return LicensePlateRecognizer(
-            onnx_model_path=spec.onnx_model_path,
-            plate_config_path=spec.plate_config_path,
-            device=device,
-        )
-    if spec.hub_ocr_model:
-        return LicensePlateRecognizer(hub_ocr_model=spec.hub_ocr_model, device=device)
-    if spec.keras_model_path and spec.plate_config_path:
-        raise ValueError(
-            "This OCR model spec references a Keras training checkpoint only. "
-            "run_ocr requires ONNX for LicensePlateRecognizer inference. "
-            "Export ONNX with fast-plate-ocr export if inference is needed."
-        )
-    raise ValueError("Invalid fast-plate-ocr spec; no usable model source found")
+    return create_fast_plate_recognizer(
+        keras_model_path=spec.keras_model_path,
+        plate_config_path=spec.plate_config_path,
+        device=device,
+    )
 
 
 def predict_plate_text(recognizer: Any, image_array) -> str:

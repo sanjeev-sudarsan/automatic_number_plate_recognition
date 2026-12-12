@@ -71,7 +71,7 @@ def _run_fast_plate_ocr_command(args: list[str], env: dict[str, str]) -> None:
         except ModuleNotFoundError as error:
             raise FileNotFoundError(
                 "fast-plate-ocr CLI was not found on PATH and Python module import failed. "
-                "Install with: pip install 'fast-plate-ocr[train,onnx]'"
+                "Install with: pip install 'fast-plate-ocr[train]'"
             ) from error
         command = [
             sys.executable,
@@ -147,7 +147,7 @@ def _assert_finetune_dependencies() -> None:
     if missing:
         raise ModuleNotFoundError(
             "Missing OCR fine-tuning dependencies: "
-            f"{', '.join(missing)}. Install with: pip install 'fast-plate-ocr[train,onnx]' "
+            f"{', '.join(missing)}. Install with: pip install 'fast-plate-ocr[train]' "
             "and a TensorFlow backend (for example: pip install 'tensorflow>=2.16,<3')."
         )
 
@@ -203,7 +203,7 @@ def _build_dataset_tuned_plate_config(
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Fine-tune fast-plate-ocr model and persist Keras-based model spec."""
+    """Fine-tune fast-plate-ocr model and persist model spec."""
 
     args = _parse_args(argv)
     # Load OCR training config and apply optional CLI path overrides.
@@ -352,9 +352,7 @@ def main(argv: list[str] | None = None) -> int:
     save_fast_plate_ocr_spec(
         FastPlateOCRSpec(
             model_type=training_config.model_type,
-            hub_ocr_model=None,
             device=training_config.device,
-            onnx_model_path=None,
             keras_model_path=str(best_keras_model),
             plate_config_path=str(tuned_plate_config_path),
         ),

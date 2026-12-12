@@ -26,7 +26,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         required=True,
         help="CSV with gt_text,pred_text,line_type columns",
     )
-    parser.add_argument("--output-json", default="eval/ocr_metrics_summary.json")
+    parser.add_argument("--output-json", default="artifacts/eval/ocr_metrics_summary.json")
     return parser.parse_args(argv)
 
 
