@@ -11,6 +11,7 @@ readme = "README.md"
 
 [project.scripts]
 anpr-eda = "cli.run_eda:main"
+anpr-build-fiftyone-datasets = "cli.build_fiftyone_datasets:main"
 anpr-fiftyone-session = "cli.launch_fiftyone_session:main"
 anpr-prepare-data = "cli.prepare_training_data:main"
 anpr-train-detectors = "cli.train_detectors:main"
@@ -25,7 +26,7 @@ anpr-eval-summary = "cli.eval_summary:main"
 include-package-data = true
 
 [tool.setuptools.packages.find]
-include = ["data*", "eda*", "scripts*", "cli*", "train*", "eval*", "models*"]
+include = ["data*", "eda*", "cli*", "train*", "eval*", "models*"]
 
 [tool.black]
 line-length = 100
@@ -41,7 +42,7 @@ exclude = ["reports", ".venv", "data_root"]
 select = ["E", "F", "I", "W", "UP", "B", "C4", "SIM"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["data", "eda", "scripts"]
+known-first-party = ["data", "eda", "cli"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

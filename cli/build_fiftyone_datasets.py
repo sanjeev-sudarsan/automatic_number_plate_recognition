@@ -1,8 +1,8 @@
 """CLI entrypoint for building ANPR FiftyOne datasets.
 
 Usage:
-    python scripts/run_fiftyone.py --dataset all
-    python scripts/run_fiftyone.py --dataset vehicle --overwrite
+    python -m cli.build_fiftyone_datasets --dataset all
+    python -m cli.build_fiftyone_datasets --dataset vehicle --overwrite
 """
 
 import argparse

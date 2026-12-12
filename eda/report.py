@@ -4,7 +4,7 @@ Produces a self-contained ``reports/eda_report.html`` (embedding matplotlib
 PNG figures) plus a machine-readable ``reports/eda_summary.json``, so the
 EDA results are reviewable without needing to launch the interactive
 FiftyOne App (which remains available as an optional secondary view - see
-``scripts/run_fiftyone.py --serve``).
+``python -m cli.build_fiftyone_datasets --dataset all``).
 """
 
 import json
