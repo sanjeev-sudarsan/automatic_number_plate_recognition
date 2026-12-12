@@ -13,13 +13,6 @@ venv/
 .fiftyone/
 fiftyone_db/
 
-# Reports / generated artifacts
-reports/figures/
-reports/*.html
-reports/*.json
-!reports/.gitkeep
-artifacts/
-
 # Datasets (never commit raw data)
 datasets/
 data_root/
@@ -29,14 +22,22 @@ data_root/
 !tests/fixtures/**/*.png
 !tests/fixtures/**/*.jpg
 !tests/fixtures/**/*.jpeg
+!reports/**/*.png
+!reports/**/*.jpg
+!reports/**/*.jpeg
 
 # OS / editor
 .DS_Store
 .vscode/*.log
 
-# YOLO datasets
-training_data
+# Generated artifacts / training outputs (do not commit)
+artifacts/
+training_data/
+training_runs/
+
+# Model binaries / checkpoints
 *.pt
 
-# Training runs
-training_runs
+# Reports (keep tracked)
+!reports/
+!reports/**

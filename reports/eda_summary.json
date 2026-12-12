@@ -1,0 +1,481 @@
+{
+  "vehicle": {
+    "n_images": 5297,
+    "n_annotations_mv": 63497,
+    "category_counts": {
+      "Two-wheeler": 30211,
+      "Three-wheeler": 10467,
+      "Hatchback": 6094,
+      "LCV": 3491,
+      "Sedan": 3151,
+      "SUV": 2639,
+      "Truck": 2596,
+      "Bus": 1830,
+      "MUV": 1315,
+      "Bicycle": 681,
+      "Van": 443,
+      "Tempo-traveller": 335,
+      "Mini-bus": 174,
+      "Others": 70
+    },
+    "vehicles_per_image": {
+      "min": 1,
+      "max": 59,
+      "mean": 11.987351330942042
+    },
+    "bbox_aspect_ratio": {
+      "min": 0.10619740437850851,
+      "max": 66.20092378752824
+    },
+    "mv_st_annotation_agreement": {
+      "n_images_with_st_overlap": 4339,
+      "n_st_annotations": 57163,
+      "n_matched_same_category": 50338,
+      "n_matched_category_mismatch": 2849,
+      "category_agreement_rate": 0.9464342790531521
+    }
+  },
+  "vehicle_anomalies": {
+    "n_images_scanned": 5297,
+    "n_duplicate_groups": 2,
+    "n_images_in_duplicate_groups": 5,
+    "largest_duplicate_groups": [
+      {
+        "phash": "d2b83310175e5dec",
+        "n_images": 3,
+        "sample_paths": [
+          "/home/ubuntu/datasets/anpr/UVH-26-data/UVH-26-Val/data/000/624887.png",
+          "/home/ubuntu/datasets/anpr/UVH-26-data/UVH-26-Val/data/000/442602.png",
+          "/home/ubuntu/datasets/anpr/UVH-26-data/UVH-26-Val/data/000/636709.png"
+        ]
+      },
+      {
+        "phash": "d2383374174e59b5",
+        "n_images": 2,
+        "sample_paths": [
+          "/home/ubuntu/datasets/anpr/UVH-26-data/UVH-26-Val/data/000/93553.png",
+          "/home/ubuntu/datasets/anpr/UVH-26-data/UVH-26-Val/data/000/42143.png"
+        ]
+      }
+    ],
+    "n_corrupt_images": 0,
+    "corrupt_image_samples": [],
+    "n_degenerate_boxes": 51,
+    "degenerate_box_samples": [
+      {
+        "file_path": "/home/ubuntu/datasets/anpr/UVH-26-data/UVH-26-Val/data/000/718208.png",
+        "width": 50.68,
+        "height": 220.0,
+        "reason": "low_aspect_ratio"
+      },
+      {
+        "file_path": "/home/ubuntu/datasets/anpr/UVH-26-data/UVH-26-Val/data/000/6079.png",
+        "width": 74.0,
+        "height": 304.99999999999994,
+        "reason": "low_aspect_ratio"
+      },
+      {
+        "file_path": "/home/ubuntu/datasets/anpr/UVH-26-data/UVH-26-Val/data/000/580299.png",
+        "width": 63.9,
+        "height": 278.0,
+        "reason": "low_aspect_ratio"
+      },
+      {
+        "file_path": "/home/ubuntu/datasets/anpr/UVH-26-data/UVH-26-Val/data/000/353874.png",
+        "width": 66.92,
+        "height": 360.0,
+        "reason": "low_aspect_ratio"
+      },
+      {
+        "file_path": "/home/ubuntu/datasets/anpr/UVH-26-data/UVH-26-Val/data/000/225534.png",
+        "width": 278.0,
+        "height": 34.69,
+        "reason": "high_aspect_ratio"
+      },
+      {
+        "file_path": "/home/ubuntu/datasets/anpr/UVH-26-data/UVH-26-Val/data/001/994413.png",
+        "width": 50.0,
+        "height": 252.0,
+        "reason": "low_aspect_ratio"
+      },
+      {
+        "file_path": "/home/ubuntu/datasets/anpr/UVH-26-data/UVH-26-Val/data/000/363207.png",
+        "width": 182.0,
+        "height": 781.75,
+        "reason": "low_aspect_ratio"
+      },
+      {
+        "file_path": "/home/ubuntu/datasets/anpr/UVH-26-data/UVH-26-Val/data/000/527471.png",
+        "width": 80.0,
+        "height": 359.9999999999999,
+        "reason": "low_aspect_ratio"
+      },
+      {
+        "file_path": "/home/ubuntu/datasets/anpr/UVH-26-data/UVH-26-Val/data/000/680975.png",
+        "width": 75.0,
+        "height": 314.0,
+        "reason": "low_aspect_ratio"
+      },
+      {
+        "file_path": "/home/ubuntu/datasets/anpr/UVH-26-data/UVH-26-Val/data/000/864751.png",
+        "width": 37.0,
+        "height": 150.0,
+        "reason": "low_aspect_ratio"
+      }
+    ]
+  },
+  "plate": {
+    "n_images": 1696,
+    "n_annotations": 1696,
+    "n_orphaned_annotations": 1,
+    "orphaned_annotations": [
+      {
+        "xml_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/MH/MH5.xml",
+        "declared_filename": "MH5.jpg",
+        "source_subset": "olx"
+      }
+    ],
+    "source_subset_counts": {
+      "olx": 602,
+      "google": 440,
+      "video": 654
+    },
+    "line_count_distribution": {
+      "1-line": 1532,
+      "2-line": 164
+    },
+    "line_count_by_subset": {
+      "olx": {
+        "1-line": 566,
+        "2-line": 36
+      },
+      "google": {
+        "1-line": 382,
+        "2-line": 58
+      },
+      "video": {
+        "1-line": 584,
+        "2-line": 70
+      }
+    },
+    "text_length_distribution": {
+      "4": 1,
+      "5": 1,
+      "6": 1,
+      "7": 10,
+      "8": 62,
+      "9": 414,
+      "10": 1196,
+      "11": 9,
+      "12": 1,
+      "13": 1
+    },
+    "state_code_distribution": {
+      "MH": 767,
+      "HR": 81,
+      "TN": 80,
+      "KL": 78,
+      "DL": 72,
+      "KA": 48,
+      "GJ": 44,
+      "AP": 40,
+      "PB": 36,
+      "ML": 35,
+      "UP": 35,
+      "JK": 33,
+      "WB": 30,
+      "RJ": 29,
+      "AS": 25,
+      "HP": 24,
+      "CG": 20,
+      "TS": 19,
+      "JH": 18,
+      "PY": 18,
+      "OD": 16,
+      "BR": 15,
+      "GA": 13,
+      "MP": 13,
+      "SK": 13,
+      "AR": 12,
+      "UNKNOWN": 12,
+      "CH": 11,
+      "TR": 10,
+      "UK": 10,
+      "DN": 8,
+      "NL": 8,
+      "AN": 7,
+      "OR": 6,
+      "MN": 5,
+      "BF": 1,
+      "LA": 1,
+      "MZ": 1,
+      "HD": 1,
+      "ME": 1
+    },
+    "confusable_char_incidence": {
+      "0": 1305,
+      "2": 955,
+      "1": 889,
+      "6": 670,
+      "5": 653,
+      "8": 619,
+      "B": 384,
+      "D": 329,
+      "L": 236,
+      "S": 206,
+      "G": 141,
+      "Q": 62,
+      "Z": 25,
+      "O": 24,
+      "I": 1
+    },
+    "format_validity": {
+      "n_valid": 1610,
+      "n_invalid": 86,
+      "invalid_rate": 0.05070754716981132,
+      "sample_invalid": [
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/AN/AN4.jpg",
+          "plate_text": "AN01M4M",
+          "source_subset": "olx"
+        },
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/AP/AP12.jpg",
+          "plate_text": "AP310U7562",
+          "source_subset": "olx"
+        },
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/AP/AP44.jpg",
+          "plate_text": "AP318L4935",
+          "source_subset": "olx"
+        },
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/AS/AS14.jpg",
+          "plate_text": "AS018P2415",
+          "source_subset": "olx"
+        },
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/BR/BR17.jpg",
+          "plate_text": "BF06P00006",
+          "source_subset": "olx"
+        },
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/CH/CH8.jpg",
+          "plate_text": "CH01A09331",
+          "source_subset": "olx"
+        },
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/DL/DL25.jpg",
+          "plate_text": "DL9C0S1537",
+          "source_subset": "olx"
+        },
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/DL/DL30.jpg",
+          "plate_text": "DL10C05520",
+          "source_subset": "olx"
+        },
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/DN/DN6.jpg",
+          "plate_text": "DN0901438",
+          "source_subset": "olx"
+        },
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/DN/DN7.jpg",
+          "plate_text": "DN0909704",
+          "source_subset": "olx"
+        },
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/HP/HP18.jpg",
+          "plate_text": "HP24C8D32",
+          "source_subset": "olx"
+        },
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/HP/HP20.jpg",
+          "plate_text": "HP2020TR6255G",
+          "source_subset": "olx"
+        },
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/HR/HR21.jpg",
+          "plate_text": "HR4281329",
+          "source_subset": "olx"
+        },
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/JK/JK18.jpg",
+          "plate_text": "JK1182360",
+          "source_subset": "olx"
+        },
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/KL/KL7.jpg",
+          "plate_text": "KL41M93",
+          "source_subset": "olx"
+        },
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/ML/ML22.jpg",
+          "plate_text": "ML1032811",
+          "source_subset": "olx"
+        },
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/ML/ML24.jpg",
+          "plate_text": "ML0563550",
+          "source_subset": "olx"
+        },
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/PB/PB11.jpg",
+          "plate_text": "PB08C03690",
+          "source_subset": "olx"
+        },
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/PB/PB5.jpg",
+          "plate_text": "PB2313752",
+          "source_subset": "olx"
+        },
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/UK/UK6.jpg",
+          "plate_text": "UK07055789",
+          "source_subset": "olx"
+        },
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/WB/WB21.jpg",
+          "plate_text": "WB02W9S3S",
+          "source_subset": "olx"
+        },
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/WB/WB26.jpg",
+          "plate_text": "WB02A03017",
+          "source_subset": "olx"
+        },
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/google_images/0073797c-a755-4972-b76b-8ef2b31d44ab___new_IMG_20160315_071740.jpg.jpeg",
+          "plate_text": "KA19TR02",
+          "source_subset": "google"
+        },
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/google_images/1f0a7fe8-ac9b-4b54-9d55-e11f34f9f98b___9f6521b2ddb7b8e40ffd510966ffcca3.jpg.jpeg",
+          "plate_text": "KA42TC131011",
+          "source_subset": "google"
+        },
+        {
+          "file_path": "/home/ubuntu/datasets/anpr/plate_detection_ocr/google_images/21cc678a-b9c5-4bbb-ace0-9e096e799632___unnamed-300x225.jpg - Copy.jpeg",
+          "plate_text": "DL758Y1790",
+          "source_subset": "google"
+        }
+      ]
+    },
+    "duplicate_plate_texts": {
+      "MH47Y1124": 41,
+      "MH02BT6482": 41,
+      "MH02DS9365": 34,
+      "MH03CS6266": 27,
+      "MH02BQ9628": 20,
+      "MH02ER9194": 19,
+      "RJ27TC0530": 18,
+      "MH01AU0059": 17,
+      "MH4705851": 17,
+      "MH03BS4060": 16,
+      "MH02DN8718": 14,
+      "MH01AX3070": 13,
+      "MH01AV7461": 12,
+      "MH47AV6753": 11,
+      "MH02EE8407": 11,
+      "MH02DW8021": 11,
+      "MH05DS8679": 10,
+      "MH03CP1328": 10,
+      "MH01DT1917": 10,
+      "MH01CT9150": 9
+    }
+  },
+  "plate_anomalies": {
+    "n_images_scanned": 1696,
+    "n_duplicate_groups": 55,
+    "n_images_in_duplicate_groups": 112,
+    "largest_duplicate_groups": [
+      {
+        "phash": "eda1dddc308116ba",
+        "n_images": 3,
+        "sample_paths": [
+          "/home/ubuntu/datasets/anpr/plate_detection_ocr/google_images/377b225b-e978-4e7c-8e5e-f10d8effc336___Maruti-Suzuki-Ignis-Rear-view-94486.jpg.jpeg",
+          "/home/ubuntu/datasets/anpr/plate_detection_ocr/google_images/51d58875-0bdc-4488-84d9-8b7ad5883863___new_Maruti-Suzuki-Ignis-Rear-view-94486.jpg.jpeg",
+          "/home/ubuntu/datasets/anpr/plate_detection_ocr/google_images/car-wbs-HR26DA0471_00000.jpeg"
+        ]
+      },
+      {
+        "phash": "83d0d595d4c56bd2",
+        "n_images": 3,
+        "sample_paths": [
+          "/home/ubuntu/datasets/anpr/plate_detection_ocr/google_images/car-wbs-KA01CA2555_00000.png",
+          "/home/ubuntu/datasets/anpr/plate_detection_ocr/google_images/car-wbs-KL01CA2555_00000.jpeg",
+          "/home/ubuntu/datasets/anpr/plate_detection_ocr/google_images/d779f6f0-5731-48ed-bd43-836a3f7f2013___product-500x5000.jpeg"
+        ]
+      },
+      {
+        "phash": "da807f3eea303833",
+        "n_images": 2,
+        "sample_paths": [
+          "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/KA/KA1.jpg",
+          "/home/ubuntu/datasets/anpr/plate_detection_ocr/State-wise_OLX/KA/KA19.jpg"
+        ]
+      },
+      {
+        "phash": "b5bff23988068479",
+        "n_images": 2,
+        "sample_paths": [
+          "/home/ubuntu/datasets/anpr/plate_detection_ocr/google_images/0369b20e-b432-4409-90f9-2420877aa386___8151536c79159a1557421da5f27f9f0e.jpg.jpeg",
+          "/home/ubuntu/datasets/anpr/plate_detection_ocr/google_images/car-wbs-KL05AK3300_00000.jpeg"
+        ]
+      },
+      {
+        "phash": "e0d67f68d890b43a",
+        "n_images": 2,
+        "sample_paths": [
+          "/home/ubuntu/datasets/anpr/plate_detection_ocr/google_images/07aaab79-71ee-4ea3-a9e6-640191183947___3e7fd381-0ae5-4421-8a70-279ee0ec1c61_1208484d1392541449-nissan-terrano-official-review-img_20140215_181708.jpg",
+          "/home/ubuntu/datasets/anpr/plate_detection_ocr/google_images/car-wbs-KA18P2987_00000.jpg"
+        ]
+      },
+      {
+        "phash": "84b5f18e6b16da0d",
+        "n_images": 2,
+        "sample_paths": [
+          "/home/ubuntu/datasets/anpr/plate_detection_ocr/google_images/0b24d6ed-d32f-420d-bc18-03deece29073___2015-Maruti-Ciaz-Test-Drive-Review.jpg.jpeg",
+          "/home/ubuntu/datasets/anpr/plate_detection_ocr/google_images/car-wbs-HR26CK8571_00000.jpeg"
+        ]
+      },
+      {
+        "phash": "c0923fec3cd9d324",
+        "n_images": 2,
+        "sample_paths": [
+          "/home/ubuntu/datasets/anpr/plate_detection_ocr/google_images/11832b13-d514-4f1d-967c-d00e76d21e9b___Yellow-Number-Plate-With-Black-Lettering.jpg.jpeg",
+          "/home/ubuntu/datasets/anpr/plate_detection_ocr/google_images/af36405d-be93-4c8c-b1b2-5a0832535eeb___main-qimg-4caf07f4dfd9e2a2d279ddd54fb91986-c.jpg.jpeg"
+        ]
+      },
+      {
+        "phash": "e9849f9ac38b1b70",
+        "n_images": 2,
+        "sample_paths": [
+          "/home/ubuntu/datasets/anpr/plate_detection_ocr/google_images/1438b735-2d21-4879-8ed4-e5fa086e70c8___Maruti-Suzuki-Swift-Dzire-1.jpg.jpeg",
+          "/home/ubuntu/datasets/anpr/plate_detection_ocr/google_images/car-wbs-HR26BP3543_00001.jpeg"
+        ]
+      },
+      {
+        "phash": "eafa05817a466c5d",
+        "n_images": 2,
+        "sample_paths": [
+          "/home/ubuntu/datasets/anpr/plate_detection_ocr/google_images/15e7c19f-da3c-4f0d-91f3-552afabc8961___41FxrEl7jHL.jpg.jpeg",
+          "/home/ubuntu/datasets/anpr/plate_detection_ocr/google_images/car-wbs-DL10CG4693_00000.jpeg"
+        ]
+      },
+      {
+        "phash": "95f26ad07c694995",
+        "n_images": 2,
+        "sample_paths": [
+          "/home/ubuntu/datasets/anpr/plate_detection_ocr/google_images/18d2b870-7817-46da-a59a-6406c1b472c9___1033.png",
+          "/home/ubuntu/datasets/anpr/plate_detection_ocr/google_images/car-wbs-KA51MJ8156_00000.png"
+        ]
+      }
+    ],
+    "n_corrupt_images": 0,
+    "corrupt_image_samples": [],
+    "n_degenerate_boxes": 0,
+    "degenerate_box_samples": []
+  },
+  "two_line_aspect_ratio_max": 2.2
+}

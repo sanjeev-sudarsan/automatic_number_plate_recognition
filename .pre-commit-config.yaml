@@ -23,6 +23,7 @@ repos:
       - id: check-json
       - id: check-merge-conflict
       - id: check-added-large-files
+        exclude: ^reports/figures/
       - id: debug-statements
       - id: end-of-file-fixer
       - id: trailing-whitespace
