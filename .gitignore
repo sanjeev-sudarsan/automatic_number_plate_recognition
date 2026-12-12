@@ -37,3 +37,6 @@ data_root/
 *.yaml
 export_summary.json
 *.txt
+
+training_data
+training_runs

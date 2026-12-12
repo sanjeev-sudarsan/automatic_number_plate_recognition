@@ -9,6 +9,9 @@ imagehash>=4.3
 tqdm>=4.66
 ultralytics>=8.2
 torch>=2.2
+opencv-python-headless<5
+fast-plate-ocr[train,onnx]>=1.1.0
+tensorflow>=2.16,<3
 
 # Code quality & testing
 pytest>=8.3
