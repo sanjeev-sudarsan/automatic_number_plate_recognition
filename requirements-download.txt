@@ -1,0 +1,4 @@
+# Dataset download dependencies (used by download_datasets.py)
+# Install with: pip install -r requirements-download.txt
+huggingface_hub>=0.25
+kaggle>=1.6
