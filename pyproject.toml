@@ -3,11 +3,15 @@ requires = ["setuptools>=69", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "anpr-pipeline"
+name = "anpr"
 version = "0.0.0"
 description = "End-to-end ANPR (Automatic Number Plate Recognition) pipeline for SLFF/MLFF Indian highway tolling with dataset sourcing, EDA, training, and evaluation"
 requires-python = ">=3.12"
 readme = "README.md"
+license = "MIT"
+classifiers = [
+	"License :: OSI Approved :: MIT License",
+]
 
 [project.scripts]
 anpr-eda = "cli.run_eda:main"
