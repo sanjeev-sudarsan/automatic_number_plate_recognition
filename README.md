@@ -1,203 +1,92 @@
-# ANPR Assignment - Phase 1 (Dataset Sourcing & EDA)
+# ANPR Pipeline 🚦
 
-This repository implements **Phase 1 / Task 1** of the Bosch ANPR assignment with a strong EDA focus using a static report pipeline, plus an optional separate **FiftyOne** workflow.
+End-to-end tooling for Automatic Number Plate Recognition: download datasets, run exploratory data analysis, train detectors + OCR, and evaluate results — all as small, composable CLI commands.
 
-## Scope
+## 🧭 How It Fits Together
 
-- Vehicle detection dataset: `UVH-26-Val` (COCO) from `UVH-26-data`
-- Plate localization + OCR dataset: `plate_detection_ocr` (Pascal VOC XML)
-- EDA outputs:
-  - `reports/eda_report.html` (primary deliverable)
-  - `reports/eda_summary.json` (machine-readable summary)
-  - `reports/figures/*.png` (chart assets)
-- Optional interactive inspection via separate FiftyOne utilities (`scripts/build_fiftyone_datasets.py`, `cli/launch_fiftyone_session.py`)
+```mermaid
+flowchart LR
+    A[📥 Download Datasets] --> B[🔎 EDA Report]
+    B --> C[🧹 Prepare Training Data]
+    C --> D[🏋️ Train Detectors + OCR]
+    D --> E[📏 Evaluate]
+    E --> F[📊 Summary Report]
+```
 
-## Project Structure
+## 📚 Documentation Map
 
-- `configs/dataset_paths.yaml`: dataset path config and heuristic threshold
-- `data/`: config, schemas, parsers, and FiftyOne dataset builders
-- `eda/`: EDA metrics, anomaly checks, plotting/report rendering
-- `cli/run_eda.py`: EDA + report generation CLI (no FiftyOne dependency)
-- `scripts/build_fiftyone_datasets.py`: FiftyOne dataset build/load
-- `cli/launch_fiftyone_session.py`: launch FiftyOne App for an existing dataset
-- `tests/`: pytest suite with synthetic fixtures
-- `docker/`: Dockerfile for containerized execution
+| Workflow | Where to look |
+|---|---|
+| EDA (CLI, Docker, outputs) | [eda/README.md](eda/README.md) |
+| Dataset config, parsers, YOLO export | [data/README.md](data/README.md) |
+| Training | [train/README.md](train/README.md) |
+| Evaluation | [eval/README.md](eval/README.md) |
+| Model artifacts | [models/README.md](models/README.md) |
+| Full technical write-up | [reports/technical_report.md](reports/technical_report.md) |
 
-## Setup (Local)
+## 🛠️ Environment Setup
 
-From project root:
+Create and activate a virtual environment:
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
 ```
 
-Optional: install the project itself (editable) to use packaged CLI commands:
+Install project dependencies:
 
 ```bash
+pip install -r requirements.txt
 pip install -e .
 ```
 
-Set data root (optional; defaults come from `configs/dataset_paths.yaml`):
+Optional data root override (otherwise defaults from `configs/dataset_paths.yaml`):
 
 ```bash
-export ANPR_DATA_ROOT=/home/ubuntu/datasets/anpr
+export ANPR_DATA_ROOT=/path/to/anpr
 ```
 
-## Run EDA Report Pipeline
+## 📦 Dataset Download
 
-Full pipeline (both datasets):
+Install downloader dependencies:
 
 ```bash
-.venv/bin/python -m cli.run_eda --dataset all
+pip install -r requirements-download.txt
 ```
 
-Equivalent installed CLI command:
+Download datasets to a target root:
 
 ```bash
-anpr-eda --dataset all
+python download_datasets.py --data-root /path/to/anpr
 ```
 
-Fast report mode (also skips duplicate/corrupt image scanning, useful when runtime is constrained):
+Common variations:
 
 ```bash
-.venv/bin/python -m cli.run_eda --dataset all --skip-image-anomaly-scan
+python download_datasets.py --data-root /path/to/anpr --skip-plate     # UVH-26 only
+python download_datasets.py --data-root /path/to/anpr --skip-uvh26     # plate dataset only
+python download_datasets.py --data-root /path/to/anpr --force          # overwrite existing targets
+python download_datasets.py --data-root /path/to/anpr --keep-downloads # keep temp staging files
 ```
 
-## Run FiftyOne Dataset Pipeline
+> 💡 **Good to know**
+> - Plate download prompts for Kaggle credentials if none are configured, and can save them to `~/.kaggle/kaggle.json`.
+> - Temporary files live under `.downloads` and are deleted automatically once a run succeeds (use `--keep-downloads` to keep them).
 
-Build/load both FiftyOne datasets:
+After download, point the pipeline to this root via `--data-root` or `ANPR_DATA_ROOT`.
 
-```bash
-.venv/bin/python scripts/build_fiftyone_datasets.py --dataset all
-```
+## 📄 Technical Report
 
-Rebuild from scratch:
+[reports/technical_report.md](reports/technical_report.md) is the full write-up of the project: read it for the complete picture beyond what the module READMEs cover individually. It includes:
 
-```bash
-.venv/bin/python scripts/build_fiftyone_datasets.py --dataset all --overwrite
-```
+- Scope/objective and the hardware used for training and evaluation
+- Dataset sourcing, comparison, and preparation decisions (UVH-26 + `plate_detection_ocr`)
+- Model pipeline details: detector (YOLOv8) and OCR (fast-plate-ocr), with training setup/hyperparameters
+- Quantitative + qualitative evaluation: detector metrics, OCR metrics, training curves/confusion matrices, prediction examples
+- Failure clustering and root-cause analysis (vehicle detector, plate detector, OCR)
+- Edge deployment considerations for NVIDIA Orin NX 16GB
+- Actionable next steps
 
-Launch an existing FiftyOne dataset session directly by dataset name:
+## ➡️ Where to Go Next
 
-```bash
-.venv/bin/python -m cli.launch_fiftyone_session --dataset_name anpr-vehicle-detection
-```
-
-Equivalent installed CLI command:
-
-```bash
-anpr-fiftyone-session --dataset_name anpr-vehicle-detection
-```
-
-## Training MVP (Baseline)
-
-Prepare YOLO-compatible datasets from local parsed data:
-
-```bash
-anpr-prepare-data --output-dir training_data
-```
-
-Train baseline detectors (vehicle + plate) using config (without re-exporting data):
-
-```bash
-anpr-train-detectors --config configs/detector_training.yaml
-```
-
-Optional override example:
-
-```bash
-anpr-train-detectors --config configs/detector_training.yaml --detector vehicle
-```
-
-Prepare fast-plate-ocr backend artifact from config:
-
-```bash
-anpr-train-ocr --config configs/ocr_training.yaml
-```
-
-This verifies backend availability and writes model-spec artifact used by inference.
-
-Run OCR inference from parsed plate crops and emit eval-ready predictions CSV:
-
-```bash
-anpr-run-ocr --model-path models/ocr/fast_plate_ocr_model.json --output-csv artifacts/eval/ocr_predictions.csv
-```
-
-Optional: if you have external OCR predictions, normalize to eval format via:
-
-```bash
-anpr-prepare-ocr-eval --predictions-csv artifacts/eval/ocr_predictions_raw.csv --output-csv artifacts/eval/ocr_predictions.csv
-```
-
-Then evaluate OCR predictions (`gt_text,pred_text,line_type`):
-
-```bash
-anpr-eval-ocr --input-csv artifacts/eval/ocr_predictions.csv --output-json artifacts/eval/ocr_metrics_summary.json
-```
-
-Summarize detector training metrics from Ultralytics run outputs:
-
-```bash
-anpr-eval-detectors --project-dir models/training_runs --output-json artifacts/eval/detector_metrics_summary.json
-```
-
-Build one consolidated evaluation summary JSON from detector + OCR outputs:
-
-```bash
-anpr-eval-summary --detector-json artifacts/eval/detector_metrics_summary.json --ocr-json artifacts/eval/ocr_metrics_summary.json --output-json artifacts/eval/evaluation_summary.json
-```
-
-## Docker
-
-Build image:
-
-```bash
-docker build -f docker/Dockerfile -t anpr-phase1 .
-```
-
-Run container (mount dataset + reports):
-
-```bash
-docker run --rm \
-  -v /absolute/path/to/anpr:/data:ro \
-  -v "$(pwd)/reports:/workspace/reports" \
-  anpr-phase1
-```
-
-## Tests
-
-Run all unit tests:
-
-```bash
-.venv/bin/python -m pytest -q
-```
-
-## Pre-commit
-
-Install and enable git pre-commit checks:
-
-```bash
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/pre-commit install
-```
-
-Run all hooks manually on the full repository:
-
-```bash
-.venv/bin/pre-commit run --all-files
-```
-
-## Notable EDA Behaviors Captured
-
-- UVH-26 majority-vote (`MV`) vs single-rater (`ST`) agreement statistics via IoU matching
-- Plate dataset orphaned-annotation reporting (XML without resolvable image)
-- Heuristic `1-line` vs `2-line` plate classification from bbox aspect ratio
-- Duplicate plate-text recurrence detection
-- Cross-cutting anomaly checks: duplicate images, corrupt images, degenerate boxes
-
-## Notes
-
-- The `1-line/2-line` plate label is a heuristic (`two_line_aspect_ratio_max`) and not a ground-truth field in source annotations.
-- Current scope intentionally uses `UVH-26-Val` only (not the full train split) to remain compute-feasible for assignment turnaround.
+Start with [eda/README.md](eda/README.md) — it's the first stage of the pipeline and the quickest way to see results.

@@ -22,7 +22,7 @@ All experiments and artifact generation in this submission were run from the pro
 | CUDA runtime | CUDA 13.0 |
 
 Practical implication:
-- This is a constrained development setup (especially GPU generation and memory), so training and evaluation choices were optimized for feasibility and reproducibility within assignment timelines rather than maximum scale.
+- This is a constrained development setup (especially GPU generation and memory), so training and evaluation choices were optimized for feasibility and reproducibility within project timelines rather than maximum scale.
 
 ## 2) Data and preparation summary
 For training an end-to-end ANPR pipeline, we need data coverage across three supervision targets:
@@ -37,13 +37,13 @@ We evaluated multiple options as listed below
 |---|---|---|---|---|
 | Indian Vehicle Dataset (OCR + plate data used in this project) | https://www.kaggle.com/datasets/saisirishan/indian-vehicle-dataset/data | Free / public Kaggle dataset | Plate localization and OCR text annotations (used via `plate_detection_ocr` split in this repo) | Strong fit for OCR and plate-specific training/evaluation. |
 | UVH-26 | https://huggingface.co/datasets/iisc-aim/UVH-26 | Free / public dataset | Vehicle detection annotations | Good fit for vehicle-stage detector baseline and parser compatibility. |
-| VisionPlateANPR (reference option) | https://ieee-dataport.org/documents/visionplateanpr-indian-vehicle-classification-license-plate-detection-and-ocr-dataset | Paid (IEEE DataPort) | Vehicle classification + plate detection + OCR-oriented labels | Broad coverage but paid access; not used in this assignment run. |
+| VisionPlateANPR (reference option) | https://ieee-dataport.org/documents/visionplateanpr-indian-vehicle-classification-license-plate-detection-and-ocr-dataset | Paid (IEEE DataPort) | Vehicle classification + plate detection + OCR-oriented labels | Broad coverage but paid access; not used in this project run. |
 | CCPD-family datasets (reference option) | Common public mirrors (China plate datasets) | Generally free/public | Plate detection + OCR-oriented labels | Large scale, but domain/plate-format mismatch for Indian registration patterns in this iteration. |
-| UFPR-ALPR / AOLP-style datasets (reference option) | Public academic benchmark hosts | Generally free/public | Plate detection + OCR labels | Useful benchmarks, but integration/normalization overhead vs assignment timeline. |
+| UFPR-ALPR / AOLP-style datasets (reference option) | Public academic benchmark hosts | Generally free/public | Plate detection + OCR labels | Useful benchmarks, but integration/normalization overhead vs project timeline. |
 | Additional Indian road image collections (reference option) | Mixed public/community sources | Mixed (free/public varies by source) | Typically partial labels (often detection-only or OCR-only) | Considered for diversity, but label consistency and consolidation cost was high for this timeline. |
 
 Key decision:
-- No single free dataset we could reliably access in this assignment timeline had all required labels and image coverage across vehicle detection, plate localization, and OCR in one place.
+- No single free dataset we could reliably access in this project timeline had all required labels and image coverage across vehicle detection, plate localization, and OCR in one place.
 - Therefore, we trained and evaluated using different datasets per stage (vehicle detector from UVH-26, plate/OCR from Indian Vehicle Dataset components).
 
 ### Selected dataset A: UVH-26 (vehicle detection)
@@ -58,9 +58,9 @@ Supported classes (as used in this project):
 Why this dataset was chosen:
 1. Format compatibility and integration speed
 - COCO-style annotations fit directly into the parser/export flow.
-- Reduced schema-mapping effort under assignment timeline constraints.
+- Reduced schema-mapping effort under project timeline constraints.
 
-2. Coverage for assignment objectives
+2. Coverage for project objectives
 - Provides strong baseline supervision for the vehicle-detection stage.
 - Enough diversity for establishing first-pass detector metrics and bottleneck analysis.
 
@@ -68,7 +68,7 @@ Why this dataset was chosen:
 - Enabled rapid baseline training and evaluation while preserving time for report quality and failure analysis.
 
 Why only UVH-26 validation split was used:
-- Compute and schedule constraints: all stages (EDA + detector + OCR + evaluation + report) had to be completed within the assignment window.
+- Compute and schedule constraints: all stages (EDA + detector + OCR + evaluation + report) had to be completed within the project window.
 - Objective in this iteration was reproducible end-to-end execution first, then expansion.
 - Validation-only was sufficient to expose main failure trends and guide next-step priorities.
 
@@ -89,7 +89,7 @@ Why this dataset was chosen:
 - Existing parser path for VOC-style annotations reduced onboarding friction.
 - Compatible with crop-based OCR dataset export and evaluation CSV generation.
 
-3. Assignment fit
+3. Project fit
 - Supports required analysis of line-type sensitivity and plate-text failure patterns.
 
 ### Preparation flow and design choices
@@ -98,27 +98,27 @@ Why this dataset was chosen:
 - Plate config tuned against observed label lengths/charset in prepared OCR data.
 
 ### Why this preparation approach (instead of full standardization first)
-In production programs, datasets are typically standardized into a canonical schema before model import. For this assignment, we chose parser-first normalization because:
+In production programs, datasets are typically standardized into a canonical schema before model import. For this project, we chose parser-first normalization because:
 - It minimized upfront migration time and preserved momentum toward full deliverables.
 - It allowed targeted corrections (plate charset/length tuning) exactly where needed by the OCR trainer.
 - It kept the code path transparent and testable for interview walkthrough.
 
 ### Why FiftyOne was not the primary runtime path
 FiftyOne was kept as an optional long-term dataset inspection and curation layer, not as the mandatory pipeline runtime path, because:
-- It adds operational complexity for mandatory assignment execution.
+- It adds operational complexity for mandatory project execution.
 - The required metrics/report artifacts can be generated with deterministic CLI + parser workflows.
 - For short timelines, a lightweight reproducible path is easier to validate end-to-end.
 
 FiftyOne remains valuable for future iterations (interactive failure mining, label QA, curation loops).
 
 ## 3) Model pipeline
-This implementation uses a practical two-stage stack: YOLOv8 for detection and fast-plate-ocr for text recognition. The primary goal was to deliver a complete, reproducible ANPR pipeline within assignment constraints while keeping the path to edge deployment realistic.
+This implementation uses a practical two-stage stack: YOLOv8 for detection and fast-plate-ocr for text recognition. The primary goal was to deliver a complete, reproducible ANPR pipeline within project constraints while keeping the path to edge deployment realistic.
 
 ### Detection model (YOLOv8)
 - Vehicle detector fine-tune output: local training artifacts (summarized in this report via copied figures).
 - Plate detector fine-tune output: local training artifacts (summarized in this report via copied figures).
 
-Why this choice worked well for this assignment:
+Why this choice worked well for this project:
 - The core training/evaluation infrastructure came from Ultralytics, and we implemented project-level wrappers around it for reproducible dataset prep, run orchestration, and artifact collection.
 - YOLO pretrained checkpoints were already trained on multiple vehicle-relevant classes, which made transfer learning easier and reduced the amount of task-specific fine-tuning needed.
 - The model family has a proven speed/accuracy balance for edge-oriented scenarios and a mature optimization/export ecosystem.
@@ -129,7 +129,7 @@ Why this choice worked well for this assignment:
 - Inference runtime integration: `models/fast_plate_ocr_model.py`
 - Evaluation output schema: `gt_text,pred_text,line_type` under `artifacts/eval/`
 
-Why this choice worked well for this assignment:
+Why this choice worked well for this project:
 - OCR training and evaluation infrastructure was already available, so we could reuse existing components rather than building a custom OCR stack end-to-end.
 - A pretrained starting point was available, enabling fine-tuning for task adaptation rather than heavy from-scratch training.
 - The model is purpose-built for plate recognition and integrates directly with our crop-based OCR evaluation flow.
@@ -152,7 +152,7 @@ OCR training summary:
 | fast-plate-ocr | 30 | 32 | 128x64 | fast-plate-ocr trainer default | 0.10 | Fine-tuned from pretrained OCR checkpoint |
 
 Resource-constrained training note:
-- Training in this environment is relatively slow due to limited compute resources, so epoch budgets were intentionally capped for this assignment timeline.
+- Training in this environment is relatively slow due to limited compute resources, so epoch budgets were intentionally capped for this project timeline.
 - Vehicle detector training was limited to 20 epochs (vs. 30 for plate detector), and results indicate it still has headroom to improve with longer training and broader data exposure.
 - The current settings prioritize reproducible end-to-end completion.
 
