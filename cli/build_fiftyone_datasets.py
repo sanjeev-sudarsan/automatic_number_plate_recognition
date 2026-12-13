@@ -28,6 +28,7 @@ _logger = logging.getLogger(__name__)
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Parse CLI arguments for the FiftyOne dataset build workflow."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--dataset",
@@ -50,6 +51,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def _build_vehicle(config, *, overwrite: bool):
+    """Build or load the UVH-26 vehicle dataset in FiftyOne."""
     _logger.info("[vehicle] Parsing UVH-26-Val COCO annotations")
     t0 = time.time()
     records = parse_uvh26_dataset(config)
@@ -69,6 +71,7 @@ def _build_vehicle(config, *, overwrite: bool):
 
 
 def _build_plate(config, *, overwrite: bool):
+    """Build or load the plate/OCR dataset in FiftyOne."""
     _logger.info("[plate] Parsing plate_detection_ocr Pascal-VOC annotations")
     t0 = time.time()
     plate_detection_ocr_result = parse_plate_detection_ocr_dataset(config)
@@ -91,6 +94,7 @@ def _build_plate(config, *, overwrite: bool):
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Run the CLI entrypoint and return a process exit code."""
     args = _parse_args(argv)
     _logger.info(f"Starting FiftyOne dataset pipeline for dataset={args.dataset}")
     config = load_dataset_config(data_root_override=args.data_root)

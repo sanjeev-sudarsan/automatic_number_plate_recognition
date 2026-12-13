@@ -286,6 +286,7 @@ def _vehicle_export_strategy(class_to_id: dict[str, int]) -> _ExportStrategy:
     """Build vehicle-specific callbacks for the shared export loop."""
 
     def build_vehicle_yolo_lines(record: VehicleImageRecord) -> list[str]:
+        """Build YOLO label lines for a vehicle record using configured class IDs."""
         return _build_vehicle_yolo_lines(record, class_to_id)
 
     return _ExportStrategy(

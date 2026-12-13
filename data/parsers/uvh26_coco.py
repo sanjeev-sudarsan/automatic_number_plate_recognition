@@ -97,6 +97,7 @@ def build_filename_index(image_dirs: tuple[Path, ...]) -> dict[str, str]:
 def _annotations_to_vehicle_annotations(
     raw_annotations: list[dict], categories_by_id: dict[int, str], rater: str
 ) -> list[VehicleAnnotation]:
+    """Convert raw COCO annotation dicts into typed vehicle annotations."""
     result = []
     for ann in raw_annotations:
         x, y, w, h = ann["bbox"]

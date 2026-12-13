@@ -83,6 +83,7 @@ class DatasetConfig:
 
 
 def _load_raw_config(config_path: Path | None = None) -> dict[str, Any]:
+    """Load the raw YAML configuration dict before path resolution."""
     resolved_config_path = _resolve_config_path(config_path)
     with open(resolved_config_path, encoding="utf-8") as fh:
         return yaml.safe_load(fh)

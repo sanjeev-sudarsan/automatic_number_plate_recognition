@@ -20,6 +20,7 @@ _logger = logging.getLogger(__name__)
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Parse command-line options for YOLO training-data preparation."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--data-root",
@@ -47,6 +48,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Export local datasets into YOLO training format and report output paths."""
     args = _parse_args(argv)
     _logger.info(
         "Preparing training datasets with output_dir=%s, val_ratio=%.3f, seed=%d",
@@ -61,7 +63,7 @@ def main(argv: list[str] | None = None) -> int:
     config = load_dataset_config(data_root_override=args.data_root)
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    # Export directory is created up-front to fail fast on permission/path issues.
+    # Create output path early so permission/path failures are surfaced immediately.
 
     vehicle, plate = export_local_training_datasets(
         config,

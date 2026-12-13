@@ -20,6 +20,7 @@ _logger = logging.getLogger(__name__)
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Parse command-line arguments for OCR metric evaluation."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--input-csv",
@@ -31,6 +32,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def _load_examples(path: Path) -> list[OCRExample]:
+    """Load OCR evaluation rows from CSV into typed examples."""
     examples: list[OCRExample] = []
     with path.open("r", encoding="utf-8", newline="") as fh:
         reader = csv.DictReader(fh)
@@ -46,13 +48,14 @@ def _load_examples(path: Path) -> list[OCRExample]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Evaluate OCR predictions and write a JSON metrics summary."""
     args = _parse_args(argv)
     _logger.info(f"Evaluating OCR predictions from {args.input_csv}")
     examples = _load_examples(Path(args.input_csv))
     _logger.info(f"Loaded {len(examples)} OCR examples")
 
     overall = summarize_ocr_metrics(examples)
-    # This split is critical for ANPR because 2-line plates have distinct failure modes.
+    # Two-line plates have distinct OCR error patterns, so split metrics by line type.
     by_line_type = summarize_by_line_type(examples)
 
     payload = {

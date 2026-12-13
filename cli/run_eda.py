@@ -37,6 +37,7 @@ PROJECT_ROOT = Path(__file__).parents[1]
 
 
 def _default_vehicle_summary() -> dict:
+    """Return an empty vehicle summary payload with the expected schema."""
     return {
         "n_images": 0,
         "n_annotations_mv": 0,
@@ -54,6 +55,7 @@ def _default_vehicle_summary() -> dict:
 
 
 def _default_plate_summary() -> dict:
+    """Return an empty plate summary payload with the expected schema."""
     return {
         "n_images": 0,
         "n_annotations": 0,
@@ -76,6 +78,7 @@ def _default_plate_summary() -> dict:
 
 
 def _default_anomalies() -> dict:
+    """Return an empty anomaly summary payload with the expected schema."""
     return {
         "n_images_scanned": 0,
         "n_duplicate_groups": 0,
@@ -89,6 +92,7 @@ def _default_anomalies() -> dict:
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Parse command-line options for EDA execution."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--dataset",
@@ -121,6 +125,7 @@ def run_vehicle_pipeline(
     *,
     skip_image_anomaly_scan: bool,
 ) -> dict:
+    """Run vehicle EDA, render figures, and return summary + anomaly outputs."""
     _logger.info("[vehicle] Parsing UVH-26-Val COCO annotations")
     t0 = time.time()
     records = parse_uvh26_dataset(config)
@@ -201,6 +206,7 @@ def run_plate_pipeline(
     *,
     skip_image_anomaly_scan: bool,
 ) -> dict:
+    """Run plate EDA, render figures, and return summary + anomaly outputs."""
     _logger.info("[plate] Parsing plate_detection_ocr Pascal-VOC annotations")
     t0 = time.time()
     plate_detection_ocr_result = parse_plate_detection_ocr_dataset(config)
@@ -300,6 +306,7 @@ def run_plate_pipeline(
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Run EDA for the selected dataset(s) and write report artifacts."""
     args = _parse_args(argv)
     _logger.info(f"Starting EDA pipeline for dataset={args.dataset}")
     config = load_dataset_config(data_root_override=args.data_root)

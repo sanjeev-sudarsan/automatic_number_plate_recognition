@@ -21,6 +21,7 @@ class FastPlateOCRSpec:
 
 
 def _validate_spec(spec: FastPlateOCRSpec) -> None:
+    """Validate required spec fields before serialization or loading."""
     has_keras_model = bool(spec.keras_model_path) and bool(spec.plate_config_path)
     if not has_keras_model:
         raise ValueError(
@@ -78,6 +79,7 @@ class _PlateRecognizer:
         plate_config_path: str,
         device: str,
     ) -> None:
+        """Load fast-plate-ocr model assets and prepare an inference backend."""
         if device == "cpu":
             os.environ.setdefault("CUDA_VISIBLE_DEVICES", "-1")
 
@@ -112,6 +114,7 @@ class _PlateRecognizer:
         return_confidence: bool = False,
         remove_pad_char: bool = True,
     ):
+        """Run recognition on one source image and return decoded predictions."""
         from fast_plate_ocr.core.process import postprocess_output, preprocess_image
         from fast_plate_ocr.inference.plate_recognizer import _load_image_from_source
 

@@ -34,6 +34,7 @@ class BoundingBox:
 
     @property
     def area(self) -> float:
+        """Area in pixels squared (width times height)."""
         return self.width * self.height
 
     def as_xyxy(self) -> tuple[float, float, float, float]:

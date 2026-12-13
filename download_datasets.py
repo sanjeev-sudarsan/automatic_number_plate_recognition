@@ -33,6 +33,7 @@ DEFAULT_PLATE_SUBDIR = Path("plate_detection_ocr")
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Parse command-line options for dataset download workflow."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--data-root",
@@ -61,15 +62,18 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def _dataset_present(path: Path) -> bool:
+    """Return True when the target directory exists and is non-empty."""
     return path.exists() and any(path.iterdir())
 
 
 def _ensure_clean_target(path: Path, *, force: bool) -> None:
+    """Delete an existing target directory when forced replacement is enabled."""
     if path.exists() and force:
         shutil.rmtree(path)
 
 
 def _copy_tree(src: Path, dst: Path) -> None:
+    """Copy a staged dataset tree into its final destination directory."""
     _logger.info("[copy] Copying dataset files from staging: %s -> %s", src, dst)
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(src, dst, dirs_exist_ok=True)
@@ -87,6 +91,7 @@ def _find_plate_source_dir(tmp_dir: Path) -> Path:
     expected_subdirs = {"state-wise_olx", "google_images", "video_images"}
 
     def _normalized_name(path: Path) -> str:
+        """Normalize a directory name for case-insensitive matching."""
         return path.name.strip().lower()
 
     direct_named_candidates = [
@@ -182,6 +187,7 @@ def _ensure_kaggle_credentials() -> None:
 
 
 def _download_uvh26(*, target_dir: Path, hf_dataset: str, force: bool, download_root: Path) -> None:
+    """Download UVH-26 from Hugging Face and copy it to the target directory."""
     if _dataset_present(target_dir) and not force:
         _logger.info("[uvh26] Target exists, skipping: %s", target_dir)
         return
@@ -256,6 +262,7 @@ def _download_plate_dataset(
     force: bool,
     download_root: Path,
 ) -> None:
+    """Download the plate dataset from Kaggle and copy it to the target directory."""
     if _dataset_present(target_dir) and not force:
         _logger.info("[plate] Target exists, skipping: %s", target_dir)
         return
@@ -295,6 +302,7 @@ def _download_plate_dataset(
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Run the standalone dataset download workflow."""
     args = _parse_args(argv)
 
     data_root = Path(args.data_root).expanduser().resolve()

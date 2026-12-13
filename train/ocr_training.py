@@ -57,6 +57,7 @@ def build_ocr_samples(
 
 
 def _crop_plate(image_path: Path, bbox: BoundingBox) -> Image.Image:
+    """Crop a plate region from an image while clamping coordinates to bounds."""
     image = Image.open(image_path).convert("RGB")
     width, height = image.size
     xmin = max(0, min(width - 1, int(round(bbox.x))))
@@ -99,11 +100,13 @@ def split_ocr_samples(
 
 
 def _safe_plate_stem(plate_text: str) -> str:
+    """Convert plate text into a filesystem-safe filename stem."""
     cleaned = "".join(char if char.isalnum() else "_" for char in plate_text.strip().upper())
     return cleaned or "plate"
 
 
 def _write_annotations_csv(csv_path: Path, rows: list[tuple[str, str]]) -> None:
+    """Write fast-plate-ocr annotation CSV with relative image paths."""
     with csv_path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle)
         writer.writerow(["image_path", "plate_text"])
@@ -131,6 +134,7 @@ def export_fast_plate_ocr_dataset(
     val_dir.mkdir(parents=True, exist_ok=True)
 
     def export_partition(partition: list[OCRSample], image_dir: Path) -> list[tuple[str, str]]:
+        """Export one split partition to JPEG crops and annotation rows."""
         annotation_rows: list[tuple[str, str]] = []
         for index, sample in enumerate(partition, start=1):
             crop = _crop_plate(Path(sample.file_path), sample.bbox)

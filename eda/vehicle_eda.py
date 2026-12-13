@@ -74,6 +74,7 @@ def compute_vehicles_per_image(records: list[VehicleImageRecord], rater: str = "
 
 
 def _iou_xyxy(a: tuple[float, float, float, float], b: tuple[float, float, float, float]) -> float:
+    """Compute intersection-over-union for two boxes in (x1, y1, x2, y2) form."""
     ax1, ay1, ax2, ay2 = a
     bx1, by1, bx2, by2 = b
     inter_x1, inter_y1 = max(ax1, bx1), max(ay1, by1)

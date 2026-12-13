@@ -6,7 +6,6 @@ heterogeneous, loosely-curated origins (scraped photos, video frame grabs).
 """
 
 # ruff: noqa: UP047
-# TODO: Look into fixing UP047 (unused import) in this file. It seems to be a false positive.
 
 import logging
 from collections import defaultdict
@@ -23,6 +22,7 @@ T = TypeVar("T")
 
 
 def _iter_with_progress(items: Iterable[T], *, desc: str, total: int | None = None) -> Iterator[T]:
+    """Wrap an iterable with a tqdm progress bar for long-running scans."""
     return tqdm(items, desc=desc, total=total, leave=False)
 
 
@@ -67,6 +67,7 @@ def _scan_images(
 
 
 def _groups_from_buckets(buckets: dict[str, list[str]]) -> list["DuplicateGroup"]:
+    """Convert hash buckets to sorted duplicate groups (largest first)."""
     groups = [
         DuplicateGroup(phash=h, file_paths=tuple(paths))
         for h, paths in buckets.items()

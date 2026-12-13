@@ -17,6 +17,7 @@ _logger = logging.getLogger(__name__)
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Parse command-line options for launching a FiftyOne dataset session."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--dataset_name",
@@ -27,6 +28,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Load a dataset and block on a live FiftyOne session."""
     args = _parse_args(argv)
 
     dataset = fo.load_dataset(args.dataset_name)

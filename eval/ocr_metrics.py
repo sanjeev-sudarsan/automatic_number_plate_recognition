@@ -5,6 +5,8 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class OCRExample:
+    """One OCR evaluation pair with optional line-type grouping metadata."""
+
     gt_text: str
     pred_text: str
     line_type: str
@@ -12,6 +14,8 @@ class OCRExample:
 
 @dataclass(frozen=True)
 class OCRMetricSummary:
+    """Aggregate OCR quality metrics over a sample collection."""
+
     n_samples: int
     exact_match_accuracy: float
     cer: float
@@ -20,6 +24,7 @@ class OCRMetricSummary:
 
 
 def edit_distance(a: str, b: str) -> int:
+    """Compute Levenshtein edit distance between two strings."""
     if a == b:
         return 0
     if not a:
@@ -40,6 +45,7 @@ def edit_distance(a: str, b: str) -> int:
 
 
 def summarize_ocr_metrics(examples: list[OCRExample]) -> OCRMetricSummary:
+    """Summarize OCR performance with accuracy, CER, and distance buckets."""
     if not examples:
         return OCRMetricSummary(
             n_samples=0,
@@ -77,6 +83,7 @@ def summarize_ocr_metrics(examples: list[OCRExample]) -> OCRMetricSummary:
 
 
 def summarize_by_line_type(examples: list[OCRExample]) -> dict[str, OCRMetricSummary]:
+    """Group OCR examples by line type and summarize each group independently."""
     groups: dict[str, list[OCRExample]] = {}
     for ex in examples:
         groups.setdefault(ex.line_type, []).append(ex)
