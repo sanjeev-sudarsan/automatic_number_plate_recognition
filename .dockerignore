@@ -1,0 +1,32 @@
+# VCS
+.git
+.gitignore
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local/editor artifacts
+.vscode/
+.idea/
+.DS_Store
+
+# Build/test outputs not needed in image build context
+reports/
+artifacts/
+training_runs/
+training_data/
+
+# Local datasets (if present)
+data_root/

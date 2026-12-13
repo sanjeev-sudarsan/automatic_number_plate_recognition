@@ -1,6 +1,6 @@
 """Construction of FiftyOne datasets from parsed ANPR records.
 
-Two FiftyOne datasets are built for Phase 1:
+Two FiftyOne datasets are built for this pipeline:
 
 * ``anpr-vehicle-detection`` - from ``data.parsers.uvh26_coco``, with a
   ``ground_truth`` label field (majority-vote boxes) and a secondary

@@ -5,12 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "anpr-pipeline"
 version = "0.0.0"
-description = "End-to-end ANPR (Automatic Number Plate Recognition) pipeline for SLFF/MLFF Indian highway tolling - Phase 1: Dataset Sourcing & EDA"
+description = "End-to-end ANPR (Automatic Number Plate Recognition) pipeline for SLFF/MLFF Indian highway tolling with dataset sourcing, EDA, training, and evaluation"
 requires-python = ">=3.12"
 readme = "README.md"
 
 [project.scripts]
 anpr-eda = "cli.run_eda:main"
+anpr-download-datasets = "cli.download_datasets:main"
 anpr-build-fiftyone-datasets = "cli.build_fiftyone_datasets:main"
 anpr-fiftyone-session = "cli.launch_fiftyone_session:main"
 anpr-prepare-data = "cli.prepare_training_data:main"
@@ -27,6 +28,9 @@ include-package-data = true
 
 [tool.setuptools.packages.find]
 include = ["data*", "eda*", "cli*", "train*", "eval*", "models*"]
+
+[tool.setuptools.package-data]
+eda = ["templates/*.j2"]
 
 [tool.black]
 line-length = 100

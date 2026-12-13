@@ -14,7 +14,7 @@ uvh26:
   # locally; the full UVH-26 train split lives on HuggingFace
   # (https://huggingface.co/datasets/iisc-aim/UVH-26) but is intentionally
   # NOT downloaded here due to compute/storage constraints for this
-  # assignment. See README.md "Scope & Limitations".
+  # project. See README.md "Scope & Limitations".
   subdir: "UVH-26-data/UVH-26-Val"
   images_subdirs: ["data/000", "data/001"]
   majority_vote_annotations: "UVH-26-MV-Val.json"

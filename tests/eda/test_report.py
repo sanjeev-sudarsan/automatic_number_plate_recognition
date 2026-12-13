@@ -158,7 +158,7 @@ def test_render_html_report_produces_html_with_expected_content(tmp_path):
     html = out.read_text(encoding="utf-8")
 
     # Assert
-    assert "ANPR Phase 1" in html
+    assert "ANPR EDA" in html
     assert "Sedan" not in html  # class distribution is rendered as an image, not inline text
     assert "orphaned annotation" not in html  # n_orphaned_annotations == 0 -> callout suppressed
     assert "figures/vehicle_category_distribution.png" in html

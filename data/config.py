@@ -13,7 +13,37 @@ from typing import Any
 
 import yaml
 
-_CONFIG_PATH = Path(__file__).resolve().parent.parent / "configs" / "dataset_paths.yaml"
+_PACKAGE_CONFIG_PATH = Path(__file__).resolve().parent.parent / "configs" / "dataset_paths.yaml"
+_WORKSPACE_CONFIG_PATH = Path.cwd() / "configs" / "dataset_paths.yaml"
+
+
+def _resolve_config_path(config_path: Path | None) -> Path:
+    """Resolve the dataset config path across source and installed layouts.
+
+    Resolution order:
+    1. Explicit ``config_path`` argument
+    2. ``ANPR_CONFIG_PATH`` environment variable
+    3. Package-relative ``../configs/dataset_paths.yaml``
+    4. CWD-relative ``./configs/dataset_paths.yaml`` (Docker WORKDIR=/workspace)
+    """
+    candidates: list[Path] = []
+
+    if config_path is not None:
+        candidates.append(Path(config_path))
+
+    env_config = os.environ.get("ANPR_CONFIG_PATH")
+    if env_config:
+        candidates.append(Path(env_config))
+
+    candidates.extend([_PACKAGE_CONFIG_PATH, _WORKSPACE_CONFIG_PATH])
+
+    for candidate in candidates:
+        resolved = candidate.expanduser().resolve()
+        if resolved.exists():
+            return resolved
+
+    searched = ", ".join(str(Path(c).expanduser().resolve()) for c in candidates)
+    raise FileNotFoundError(f"Could not locate dataset config file. Tried: {searched}")
 
 
 @dataclass(frozen=True)
@@ -52,19 +82,22 @@ class DatasetConfig:
     two_line_aspect_ratio_max: float
 
 
-def _load_raw_config(config_path: Path = _CONFIG_PATH) -> dict[str, Any]:
-    with open(config_path, encoding="utf-8") as fh:
+def _load_raw_config(config_path: Path | None = None) -> dict[str, Any]:
+    resolved_config_path = _resolve_config_path(config_path)
+    with open(resolved_config_path, encoding="utf-8") as fh:
         return yaml.safe_load(fh)
 
 
 def load_dataset_config(
-    config_path: Path = _CONFIG_PATH,
+    config_path: Path | None = None,
     data_root_override: str | None = None,
 ) -> DatasetConfig:
     """Load and resolve the dataset configuration.
 
     Args:
-        config_path: Path to the YAML configuration file.
+        config_path: Optional path to the YAML configuration file. If omitted,
+            resolution falls back to ``ANPR_CONFIG_PATH``, then standard
+            package/workspace defaults.
         data_root_override: Explicit root path, takes precedence over the
             ``ANPR_DATA_ROOT`` environment variable and the YAML default.
 

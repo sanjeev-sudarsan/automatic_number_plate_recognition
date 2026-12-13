@@ -1,4 +1,4 @@
-# Core dataset / EDA stack (Phase 1)
+# Core dataset / EDA stack
 fiftyone>=1.0,<2.0
 pandas>=2.2
 matplotlib>=3.9

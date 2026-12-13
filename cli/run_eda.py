@@ -1,4 +1,4 @@
-"""CLI entrypoint for the ANPR Phase 1 EDA pipeline.
+"""CLI entrypoint for the ANPR EDA pipeline.
 
 Usage:
     python scripts/run_eda.py --dataset all
@@ -173,14 +173,19 @@ def run_vehicle_pipeline(
         path=figures_dir / "vehicle_sample_grid.png",
     )
 
-    image_paths = [] if skip_image_anomaly_scan else [r.file_path for r in records if r.file_path]
+    image_paths = [r.file_path for r in records if r.file_path]
     boxes = [
         (r.file_path, a.bbox.width, a.bbox.height)
         for r in records
         for a in r.annotations
         if a.rater == "mv" and r.file_path
     ]
-    anomalies = summarize_anomalies(image_paths, boxes, min_area=64.0)
+    anomalies = summarize_anomalies(
+        image_paths,
+        boxes,
+        min_area=64.0,
+        skip_image_scan=skip_image_anomaly_scan,
+    )
     _logger.info(
         f"[vehicle] Anomaly summary: {anomalies['n_duplicate_groups']} duplicate groups, "
         f"{anomalies['n_corrupt_images']} corrupt images, {anomalies['n_degenerate_boxes']} "
@@ -272,14 +277,19 @@ def run_plate_pipeline(
         path=figures_dir / "plate_sample_grid_challenging.png",
     )
 
-    image_paths = [] if skip_image_anomaly_scan else [r.file_path for r in records if r.file_path]
+    image_paths = [r.file_path for r in records if r.file_path]
     boxes = [
         (r.file_path, a.bbox.width, a.bbox.height)
         for r in records
         for a in r.annotations
         if r.file_path
     ]
-    anomalies = summarize_anomalies(image_paths, boxes, min_area=64.0)
+    anomalies = summarize_anomalies(
+        image_paths,
+        boxes,
+        min_area=64.0,
+        skip_image_scan=skip_image_anomaly_scan,
+    )
     _logger.info(
         f"[plate] Anomaly summary: {anomalies['n_duplicate_groups']} duplicate groups, "
         f"{anomalies['n_corrupt_images']} corrupt images, {anomalies['n_degenerate_boxes']} "

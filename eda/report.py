@@ -1,4 +1,4 @@
-"""Static HTML + JSON report generation for the Phase 1 EDA pipeline.
+"""Static HTML + JSON report generation for the ANPR EDA pipeline.
 
 Produces a self-contained ``reports/eda_report.html`` (embedding matplotlib
 PNG figures) plus a machine-readable ``reports/eda_summary.json``, so the
@@ -18,7 +18,7 @@ import matplotlib
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
-from jinja2 import Environment, FileSystemLoader, select_autoescape
+from jinja2 import Environment, FileSystemLoader, TemplateNotFound, select_autoescape
 from PIL import Image, ImageDraw
 
 _TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
@@ -165,5 +165,11 @@ def render_html_report(context: dict[str, Any], output_path: Path) -> None:
         loader=FileSystemLoader(str(_TEMPLATE_DIR)),
         autoescape=select_autoescape(["html"]),
     )
-    template = env.get_template("report.html.j2")
+    try:
+        template = env.get_template("report.html.j2")
+    except TemplateNotFound as exc:
+        raise FileNotFoundError(
+            "Required report template 'report.html.j2' was not found. "
+            f"Expected under: {_TEMPLATE_DIR}"
+        ) from exc
     output_path.write_text(template.render(**context), encoding="utf-8")

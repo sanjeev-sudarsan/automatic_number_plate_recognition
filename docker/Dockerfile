@@ -9,17 +9,12 @@ WORKDIR /workspace
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libglib2.0-0 \
     libgl1 \
-    libsm6 \
-    libxext6 \
-    libxrender1 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements-eda.txt ./
 RUN python -m pip install --upgrade pip && pip install -r requirements-eda.txt
 
 COPY . .
-RUN pip install .
+RUN pip install --no-deps .
 
-EXPOSE 5151
-
-CMD ["anpr-eda", "--dataset", "all", "--data-root", "/data"]
+ENTRYPOINT ["anpr-eda", "--dataset", "all", "--data-root", "/data", "--output-dir", "/reports"]

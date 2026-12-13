@@ -173,7 +173,11 @@ def find_degenerate_boxes(
 
 
 def summarize_anomalies(
-    file_paths: list[str], boxes: list[tuple[str, float, float]], min_area: float = 16.0
+    file_paths: list[str],
+    boxes: list[tuple[str, float, float]],
+    min_area: float = 16.0,
+    *,
+    skip_image_scan: bool = False,
 ) -> dict:
     """Produce a JSON-serializable summary of cross-cutting data anomalies.
 
@@ -186,17 +190,25 @@ def summarize_anomalies(
     Returns:
         A nested ``dict`` safe to pass to ``json.dumps``.
     """
-    _logger.info("Running combined duplicate+corrupt image scan in one pass")
-    buckets, corrupt = _scan_images(file_paths, hash_size=8)
-    duplicates = _groups_from_buckets(buckets)
-    _logger.info(
-        f"Combined scan complete: {len(duplicates)} duplicate groups, {len(corrupt)} corrupt images"
-    )
+    if skip_image_scan:
+        _logger.info("Image anomaly scan skipped by flag (--skip-image-anomaly-scan)")
+        duplicates = []
+        corrupt = []
+        scanned_image_count = 0
+    else:
+        _logger.info("Running combined duplicate+corrupt image scan in one pass")
+        buckets, corrupt = _scan_images(file_paths, hash_size=8)
+        duplicates = _groups_from_buckets(buckets)
+        _logger.info(
+            f"Combined scan complete: {len(duplicates)} duplicate groups, {len(corrupt)} corrupt"
+            " images"
+        )
+        scanned_image_count = len(file_paths)
 
     degenerate = find_degenerate_boxes(boxes, min_area=min_area)
 
     return {
-        "n_images_scanned": len(file_paths),
+        "n_images_scanned": scanned_image_count,
         "n_duplicate_groups": len(duplicates),
         "n_images_in_duplicate_groups": sum(len(g.file_paths) for g in duplicates),
         "largest_duplicate_groups": [
