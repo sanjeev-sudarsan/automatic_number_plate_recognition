@@ -11,6 +11,8 @@ from eda.plate_eda import (
     compute_text_length_distribution,
     find_duplicate_plate_texts,
     list_invalid_format_samples,
+    select_challenging_plate_samples,
+    select_good_plate_samples,
     summarize_plate_eda,
 )
 
@@ -144,6 +146,59 @@ def test_find_duplicate_plate_texts_respects_min_count():
 
     # Assert
     assert dupes == {"MH47Y1124": 6}
+
+
+def test_select_good_plate_samples_deduplicates_normalized_plate_text():
+    # Arrange
+    records = [
+        _plate_record("/a.jpg", "olx", "KA37TR3479", LineCount.ONE_LINE, True),
+        _plate_record("/b.jpg", "google", "ka-37-tr-3479", LineCount.ONE_LINE, True),
+        _plate_record("/c.jpg", "video", "KA39RT3479", LineCount.ONE_LINE, True),
+    ]
+
+    # Act
+    samples = select_good_plate_samples(records, n=6)
+
+    # Assert
+    assert [sample[2] for sample in samples] == ["KA37TR3479", "KA39RT3479"]
+
+
+def test_select_challenging_plate_samples_deduplicates_normalized_plate_text():
+    # Arrange
+    records = [
+        _plate_record("/a.jpg", "olx", "KA19TR0200", LineCount.TWO_LINE, True),
+        _plate_record("/b.jpg", "google", "ka-19-tr-0200", LineCount.TWO_LINE, True),
+        _plate_record("/c.jpg", "video", "DL10CG4693", LineCount.ONE_LINE, False),
+    ]
+
+    # Act
+    samples = select_challenging_plate_samples(records, n=6)
+
+    # Assert
+    assert [sample[2] for sample in samples] == [
+        "KA19TR0200 (2-line)",
+        "DL10CG4693 (invalid-format)",
+    ]
+
+
+def test_select_challenging_plate_samples_includes_each_challenge_type():
+    # Arrange: BAD also has confusable characters, so the selector must reserve
+    # a different plate for the confusable-only category.
+    records = [
+        _plate_record("/two-line.jpg", "olx", "KA37TR3479", LineCount.TWO_LINE, True),
+        _plate_record("/invalid.jpg", "google", "BAD", LineCount.ONE_LINE, False),
+        _plate_record("/confusable.jpg", "video", "KA19TR0200", LineCount.ONE_LINE, True),
+    ]
+
+    # Act
+    samples = select_challenging_plate_samples(records, n=6)
+
+    # Assert
+    assert [sample[2] for sample in samples] == [
+        "KA37TR3479 (2-line)",
+        "BAD (invalid-format)",
+        "KA19TR0200 (confusable-chars)",
+    ]
 
 
 def test_summarize_plate_eda_includes_orphan_counts():

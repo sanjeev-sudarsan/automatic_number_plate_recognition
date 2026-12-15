@@ -8,7 +8,11 @@ from collections import Counter
 from dataclasses import dataclass
 
 from data.parsers.anpr_voc import PlateDetectionOCRParseResult
-from data.parsers.plate_heuristics import confusable_char_flags, extract_state_code
+from data.parsers.plate_heuristics import (
+    confusable_char_flags,
+    extract_state_code,
+    normalize_plate_text,
+)
 from data.schemas import LineCount, PlateImageRecord
 
 
@@ -193,16 +197,20 @@ def select_good_plate_samples(
         ``eda.report.save_sample_grid``.
     """
     samples = []
+    seen_plate_texts: set[str] = set()
     for record in records:
         if not record.file_path:
             continue
         for ann in record.annotations:
+            plate_text = normalize_plate_text(ann.plate_text)
             if (
-                ann.is_valid_format
+                plate_text not in seen_plate_texts
+                and ann.is_valid_format
                 and ann.line_count_pred == LineCount.ONE_LINE
                 and not confusable_char_flags(ann.plate_text)
             ):
                 samples.append((record.file_path, ann.bbox.as_xyxy(), ann.plate_text))
+                seen_plate_texts.add(plate_text)
                 break
         if len(samples) >= n:
             break
@@ -212,7 +220,11 @@ def select_good_plate_samples(
 def select_challenging_plate_samples(
     records: list[PlateImageRecord], n: int = 6
 ) -> list[tuple[str, tuple[float, float, float, float], str]]:
-    """Pick challenging samples: 2-line, invalid format, or confusable-heavy text.
+    """Pick challenging samples across 2-line, invalid, and confusable categories.
+
+    When available and ``n`` allows, include at least one sample for each
+    challenge type before filling remaining slots. A plate can match multiple
+    types, but is selected only once (based on normalized plate text).
 
     Args:
         records: Parsed plate_detection_ocr records.
@@ -222,17 +234,60 @@ def select_challenging_plate_samples(
         ``(file_path, bbox_xyxy, caption)`` triples ready for
         ``eda.report.save_sample_grid``.
     """
+    if n <= 0:
+        return []
+
     samples = []
+    seen_plate_texts: set[str] = set()
+
+    def find_sample(
+        challenge_type: str,
+    ) -> tuple[str, tuple[float, float, float, float], str] | None:
+        for record in records:
+            if not record.file_path:
+                continue
+            for ann in record.annotations:
+                plate_text = normalize_plate_text(ann.plate_text)
+                if plate_text in seen_plate_texts:
+                    continue
+
+                if challenge_type == "2-line":
+                    matches = ann.line_count_pred == LineCount.TWO_LINE
+                elif challenge_type == "invalid-format":
+                    matches = not ann.is_valid_format
+                else:
+                    matches = len(confusable_char_flags(ann.plate_text)) >= 2
+
+                if matches:
+                    seen_plate_texts.add(plate_text)
+                    return (
+                        record.file_path,
+                        ann.bbox.as_xyxy(),
+                        f"{ann.plate_text} ({challenge_type})",
+                    )
+        return None
+
+    challenge_types = ("2-line", "invalid-format", "confusable-chars")
+    for challenge_type in challenge_types:
+        sample = find_sample(challenge_type)
+        if sample is not None:
+            samples.append(sample)
+            if len(samples) >= n:
+                return samples
+
+    # Fill remaining slots in input order without repeating a selected plate.
     for record in records:
         if not record.file_path:
             continue
         for ann in record.annotations:
-            is_challenging = (
+            plate_text = normalize_plate_text(ann.plate_text)
+            if plate_text in seen_plate_texts:
+                continue
+            if (
                 ann.line_count_pred == LineCount.TWO_LINE
                 or not ann.is_valid_format
                 or len(confusable_char_flags(ann.plate_text)) >= 2
-            )
-            if is_challenging:
+            ):
                 reason = (
                     "2-line"
                     if ann.line_count_pred == LineCount.TWO_LINE
@@ -241,7 +296,7 @@ def select_challenging_plate_samples(
                 samples.append(
                     (record.file_path, ann.bbox.as_xyxy(), f"{ann.plate_text} ({reason})")
                 )
-                break
-        if len(samples) >= n:
-            break
+                seen_plate_texts.add(plate_text)
+                if len(samples) >= n:
+                    return samples
     return samples
