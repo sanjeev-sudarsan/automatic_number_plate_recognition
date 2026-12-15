@@ -45,16 +45,16 @@ derived from bounding-box aspect ratio (threshold = {{ two_line_aspect_ratio_max
 </table>
 
 <h3>Class distribution</h3>
-<div class="figure"><img src="figures/vehicle_category_distribution.png" alt="Vehicle category distribution" /></div>
+<div class="figure"><img src="figures/eda/vehicle_category_distribution.png" alt="Vehicle category distribution" /></div>
 
 <h3>Vehicles per image</h3>
-<div class="figure"><img src="figures/vehicle_count_histogram.png" alt="Vehicles per image histogram" /></div>
+<div class="figure"><img src="figures/eda/vehicle_count_histogram.png" alt="Vehicles per image histogram" /></div>
 
 <h3>Bounding box aspect ratio</h3>
-<div class="figure"><img src="figures/vehicle_bbox_aspect_histogram.png" alt="Vehicle bbox aspect ratio histogram" /></div>
+<div class="figure"><img src="figures/eda/vehicle_bbox_aspect_histogram.png" alt="Vehicle bbox aspect ratio histogram" /></div>
 
 <h3>Sample images (multi-lane highway gantry views)</h3>
-<div class="figure"><img src="figures/vehicle_sample_grid.png" alt="Vehicle sample grid" /></div>
+<div class="figure"><img src="figures/eda/vehicle_sample_grid.png" alt="Vehicle sample grid" /></div>
 
 <h3>Vehicle anomalies</h3>
 <table>
@@ -128,27 +128,27 @@ derived from bounding-box aspect ratio (threshold = {{ two_line_aspect_ratio_max
 {% endif %}
 
 <h3>Source subset breakdown</h3>
-<div class="figure"><img src="figures/plate_source_subset.png" alt="Source subset breakdown" /></div>
+<div class="figure"><img src="figures/eda/plate_source_subset.png" alt="Source subset breakdown" /></div>
 
 <h3>1-line vs 2-line plate layout (heuristic)</h3>
 <div class="figure-row">
-  <div class="figure"><img src="figures/plate_line_count_pie.png" alt="Line count distribution" /></div>
-  <div class="figure"><img src="figures/plate_line_count_by_subset.png" alt="Line count by subset" /></div>
+  <div class="figure"><img src="figures/eda/plate_line_count_pie.png" alt="Line count distribution" /></div>
+  <div class="figure"><img src="figures/eda/plate_line_count_by_subset.png" alt="Line count by subset" /></div>
 </div>
 
 <h3>Plate text length distribution</h3>
-<div class="figure"><img src="figures/plate_text_length_histogram.png" alt="Plate text length histogram" /></div>
+<div class="figure"><img src="figures/eda/plate_text_length_histogram.png" alt="Plate text length histogram" /></div>
 
 <h3>State / UT code distribution (top 20)</h3>
-<div class="figure"><img src="figures/plate_state_code_distribution.png" alt="State code distribution" /></div>
+<div class="figure"><img src="figures/eda/plate_state_code_distribution.png" alt="State code distribution" /></div>
 
 <h3>OCR-confusable character incidence</h3>
-<div class="figure"><img src="figures/plate_confusable_chars.png" alt="Confusable character incidence" /></div>
+<div class="figure"><img src="figures/eda/plate_confusable_chars.png" alt="Confusable character incidence" /></div>
 
 <h3>Sample plates: clean (1-line, valid) vs challenging (2-line / confusable / tiny)</h3>
 <div class="figure-row">
-  <div class="figure"><img src="figures/plate_sample_grid_good.png" alt="Clean plate samples" /></div>
-  <div class="figure"><img src="figures/plate_sample_grid_challenging.png" alt="Challenging plate samples" /></div>
+  <div class="figure"><img src="figures/eda/plate_sample_grid_good.png" alt="Clean plate samples" /></div>
+  <div class="figure"><img src="figures/eda/plate_sample_grid_challenging.png" alt="Challenging plate samples" /></div>
 </div>
 
 {% if plate.format_validity.sample_invalid %}

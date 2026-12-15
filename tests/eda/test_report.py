@@ -26,7 +26,7 @@ def test_ensure_output_dirs_creates_figures_subdir(tmp_path):
     figures_dir = ensure_output_dirs(output_dir)
 
     # Assert
-    assert figures_dir == tmp_path / "figures"
+    assert figures_dir == tmp_path / "figures" / "eda"
     assert figures_dir.is_dir()
 
 
@@ -161,4 +161,4 @@ def test_render_html_report_produces_html_with_expected_content(tmp_path):
     assert "ANPR EDA" in html
     assert "Sedan" not in html  # class distribution is rendered as an image, not inline text
     assert "orphaned annotation" not in html  # n_orphaned_annotations == 0 -> callout suppressed
-    assert "figures/vehicle_category_distribution.png" in html
+    assert "figures/eda/vehicle_category_distribution.png" in html

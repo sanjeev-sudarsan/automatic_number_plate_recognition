@@ -25,8 +25,8 @@ _TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
 
 
 def ensure_output_dirs(output_dir: Path) -> Path:
-    """Create ``output_dir/figures`` if needed and return its path."""
-    figures_dir = output_dir / "figures"
+    """Create ``output_dir/figures/eda`` if needed and return its path."""
+    figures_dir = output_dir / "figures" / "eda"
     figures_dir.mkdir(parents=True, exist_ok=True)
     return figures_dir
 
