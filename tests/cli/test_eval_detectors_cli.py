@@ -9,8 +9,9 @@ def _write_results_csv(path: Path) -> None:
         "\n".join(
             [
                 "epoch,metrics/precision(B),metrics/recall(B),metrics/mAP50(B),metrics/mAP50-95(B),val/box_loss,val/cls_loss,val/dfl_loss",
-                "0,0.10,0.20,0.30,0.15,0.90,1.10,0.70",
-                "1,0.40,0.50,0.60,0.35,0.70,0.90,0.50",
+                "1,0.10,0.20,0.30,0.15,0.90,1.10,0.70",
+                "2,0.40,0.50,0.60,0.35,0.70,0.90,0.50",
+                "3,0.30,0.40,0.45,0.25,0.80,1.00,0.60",
             ]
         )
         + "\n",
@@ -48,4 +49,5 @@ def test_eval_detectors_cli_writes_expected_summary(tmp_path: Path):
     payload = json.loads(output_json.read_text(encoding="utf-8"))
     assert set(payload["detectors"].keys()) == {"vehicle", "plate"}
     assert payload["detectors"]["vehicle"]["metrics/mAP50(B)"] == 0.6
-    assert payload["detectors"]["plate"]["epochs_completed"] == 2
+    assert payload["detectors"]["vehicle"]["best_epoch"] == 2
+    assert payload["detectors"]["plate"]["epochs_completed"] == 3

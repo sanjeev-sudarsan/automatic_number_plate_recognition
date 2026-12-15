@@ -2,7 +2,7 @@
 
 These helpers do not recompute detector metrics from predictions/ground truth.
 They read metrics that Ultralytics already computes during training and stores
-in each run's ``results.csv`` file, then aggregate the final-row values.
+in each run's ``results.csv`` file, then aggregate the best-epoch values.
 """
 
 import csv
@@ -23,8 +23,8 @@ def _to_float_or_none(value: str | None) -> float | None:
         return None
 
 
-def _read_last_results_row(results_csv_path: Path) -> dict[str, str]:
-    """Return the last non-empty row from a Ultralytics ``results.csv`` file."""
+def _read_results_rows(results_csv_path: Path) -> list[dict[str, str]]:
+    """Return all non-empty rows from a Ultralytics ``results.csv`` file."""
 
     with results_csv_path.open("r", encoding="utf-8", newline="") as file_handle:
         reader = csv.DictReader(file_handle)
@@ -32,7 +32,7 @@ def _read_last_results_row(results_csv_path: Path) -> dict[str, str]:
 
     if not rows:
         raise ValueError(f"No metric rows found in {results_csv_path}")
-    return rows[-1]
+    return rows
 
 
 def summarize_detector_run(run_dir: Path) -> dict[str, float | int | str | None]:
@@ -46,8 +46,23 @@ def summarize_detector_run(run_dir: Path) -> dict[str, float | int | str | None]
     if not results_csv_path.is_file():
         raise FileNotFoundError(f"Ultralytics results.csv not found at {results_csv_path}")
 
-    final_row = _read_last_results_row(results_csv_path)
-    epochs_completed = int(_to_float_or_none(final_row.get("epoch")) or 0) + 1
+    rows = _read_results_rows(results_csv_path)
+    epochs_completed = len(rows)
+
+    # Ultralytics detector fitness uses mAP50-95, so the row with the highest
+    # value corresponds to the epoch saved as best.pt. The checkpoint is not
+    # needed because results.csv records this metric for every completed epoch.
+    fitness_field = "metrics/mAP50-95(B)"
+    scored_rows = [
+        (score, row)
+        for row in rows
+        if (score := _to_float_or_none(row.get(fitness_field))) is not None
+    ]
+    if not scored_rows:
+        raise ValueError(f"No valid {fitness_field} values found in {results_csv_path}")
+    _, best_row = max(scored_rows, key=lambda item: item[0])
+    best_epoch_value = _to_float_or_none(best_row.get("epoch"))
+    best_epoch = int(best_epoch_value) if best_epoch_value is not None else None
 
     metric_fields = [
         "metrics/precision(B)",
@@ -58,12 +73,13 @@ def summarize_detector_run(run_dir: Path) -> dict[str, float | int | str | None]
         "val/cls_loss",
         "val/dfl_loss",
     ]
-    metrics = {field: _to_float_or_none(final_row.get(field)) for field in metric_fields}
+    metrics = {field: _to_float_or_none(best_row.get(field)) for field in metric_fields}
 
     return {
         "run_dir": str(run_dir.resolve()),
         "results_csv": str(results_csv_path.resolve()),
         "epochs_completed": epochs_completed,
+        "best_epoch": best_epoch,
         **metrics,
     }
 

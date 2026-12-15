@@ -1,8 +1,8 @@
-"""Summarize detector training runs from Ultralytics ``results.csv`` outputs.
+"""Summarize detector runs using the best-fitness epoch in Ultralytics results.
 
 This CLI does not compute detection metrics from raw predictions/labels.
-It loads metrics already produced by Ultralytics training runs and writes a
-consolidated JSON summary.
+It selects the epoch with the highest mAP50-95 from each run's ``results.csv``,
+then writes those metrics to a consolidated JSON summary.
 
 Usage:
     anpr-eval-detectors --project-dir training_runs

@@ -10,8 +10,9 @@ def _write_results_csv(path: Path) -> None:
         "\n".join(
             [
                 "epoch,metrics/precision(B),metrics/recall(B),metrics/mAP50(B),metrics/mAP50-95(B),val/box_loss,val/cls_loss,val/dfl_loss",
-                "0,0.10,0.20,0.30,0.15,0.90,1.10,0.70",
-                "1,0.40,0.50,0.60,0.35,0.70,0.90,0.50",
+                "1,0.10,0.20,0.30,0.15,0.90,1.10,0.70",
+                "2,0.40,0.50,0.60,0.35,0.70,0.90,0.50",
+                "3,0.30,0.40,0.45,0.25,0.80,1.00,0.60",
             ]
         )
         + "\n",
@@ -19,7 +20,7 @@ def _write_results_csv(path: Path) -> None:
     )
 
 
-def test_summarize_detector_run_uses_last_row(tmp_path: Path):
+def test_summarize_detector_run_uses_best_epoch_row(tmp_path: Path):
     # Arrange
     run_dir = tmp_path / "vehicle_detector"
     run_dir.mkdir(parents=True)
@@ -29,7 +30,8 @@ def test_summarize_detector_run_uses_last_row(tmp_path: Path):
     summary = summarize_detector_run(run_dir)
 
     # Assert
-    assert summary["epochs_completed"] == 2
+    assert summary["epochs_completed"] == 3
+    assert summary["best_epoch"] == 2
     assert summary["metrics/precision(B)"] == 0.4
     assert summary["metrics/recall(B)"] == 0.5
     assert summary["metrics/mAP50(B)"] == 0.6
@@ -50,8 +52,8 @@ def test_summarize_detector_runs_handles_vehicle_and_plate(tmp_path: Path):
 
     # Assert
     assert set(summary.keys()) == {"vehicle", "plate"}
-    assert summary["vehicle"]["epochs_completed"] == 2
-    assert summary["plate"]["epochs_completed"] == 2
+    assert summary["vehicle"]["epochs_completed"] == 3
+    assert summary["plate"]["epochs_completed"] == 3
 
 
 def test_summarize_detector_run_requires_results_csv(tmp_path: Path):

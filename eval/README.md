@@ -70,7 +70,7 @@ anpr-eval-detectors --project-dir training_runs --output-json artifacts/eval/det
 
 Optional `--detector {vehicle,plate,both}` (default `both`) restricts which run(s) are summarized.
 
-> ℹ️ This CLI summarizes metrics Ultralytics already computed during training (from `results.csv`) — it does not recompute detection metrics from raw predictions/labels. Outputs are last-epoch precision/recall, mAP50/mAP50-95, and val losses (`box`, `cls`, `dfl`).
+> ℹ️ This CLI summarizes metrics Ultralytics already computed during training (from `results.csv`) — it does not recompute detection metrics from raw predictions/labels. It selects the epoch with the highest mAP50-95 (Ultralytics detector fitness) and reports that epoch's precision/recall, mAP50/mAP50-95, and val losses (`box`, `cls`, `dfl`). It also reports `best_epoch` and `epochs_completed`.
 
 ## 🧮 Consolidated Summary
 
