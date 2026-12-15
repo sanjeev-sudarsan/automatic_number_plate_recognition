@@ -141,10 +141,10 @@ This project uses transfer learning/fine-tuning rather than from-scratch trainin
 - `configs/ocr_training.yaml`
 
 Detector training summary:
-| Model | Epochs | Batch size | Image size | Optimizer | Validation split | Notes |
+| Model | Epochs completed (best) | Batch size | Image size | Optimizer | Validation split | Notes |
 |---|---:|---:|---:|---|---:|---|
-| Vehicle detector (YOLOv8) | 20 | 16 | 640x640 | AdamW | 0.20 | Fine-tuned from pretrained YOLO checkpoint; split from prepared YOLO `train/val` folders (4261 train, 1036 val). |
-| Plate detector (YOLOv8) | 30 | 16 | 640x640 | Auto | 0.20 | Fine-tuned from pretrained `yolov8n.pt`; split from prepared YOLO `train/val` folders (1356 train, 340 val). |
+| Vehicle detector (YOLOv8) | 20 (20) | 16 | 640x640 | AdamW | 0.20 | Fine-tuned from pretrained YOLO checkpoint; split from prepared YOLO `train/val` folders (4261 train, 1036 val). |
+| Plate detector (YOLOv8) | 30 (30) | 16 | 640x640 | Auto | 0.20 | Fine-tuned from pretrained `yolov8n.pt`; split from prepared YOLO `train/val` folders (1356 train, 340 val). |
 
 OCR training summary:
 | Model | Epochs | Batch size | Image size | Optimizer | Validation split | Notes |
@@ -153,17 +153,17 @@ OCR training summary:
 
 Resource-constrained training note:
 - Training in this environment is relatively slow due to limited compute resources, so epoch budgets were intentionally capped for this project timeline.
-- Vehicle detector training was limited to 20 epochs (vs. 30 for plate detector), and results indicate it still has headroom to improve with longer training and broader data exposure.
+- Vehicle detector training was limited to 20 epochs (vs. 30 for plate detector); its best recorded epoch was the final epoch (20), so a longer run is worth testing, though improvement is not guaranteed.
 - The current settings prioritize reproducible end-to-end completion.
 
 ## 4) Quantitative and qualitative evaluation
 Source: `artifacts/eval/evaluation_summary.json`.
 
 ### Detector metrics
-| Detector | Precision | Recall | mAP50 | mAP50-95 |
-|---|---:|---:|---:|---:|
-| Vehicle | 0.5208 | 0.5274 | 0.5348 | 0.4349 |
-| Plate | 0.9796 | 0.9899 | 0.9891 | 0.8515 |
+| Detector | Best epoch | Precision | Recall | mAP50 | mAP50-95 |
+|---|---:|---:|---:|---:|---:|
+| Vehicle | 20 / 20 | 0.5208 | 0.5274 | 0.5348 | 0.4349 |
+| Plate | 30 / 30 | 0.9796 | 0.9899 | 0.9891 | 0.8515 |
 
 Vehicle detector classwise AP@50:
 
@@ -193,14 +193,14 @@ Interpretation:
 ### OCR metrics
 | Split | N | Exact Match | CER | Off-by-1 | Off-by-2 |
 |---|---:|---:|---:|---:|---:|
-| Overall | 1610 | 0.9168 | 0.0136 | 0.0553 | 0.0180 |
-| 1-line | 1456 | 0.9265 | 0.0114 | 0.0501 | 0.0165 |
-| 2-line | 154 | 0.8247 | 0.0344 | 0.1039 | 0.0325 |
+| Overall | 161 | 0.8509 | 0.0314 | 0.0683 | 0.0497 |
+| 1-line | 148 | 0.8581 | 0.0292 | 0.0676 | 0.0473 |
+| 2-line | 13 | 0.7692 | 0.0574 | 0.0769 | 0.0769 |
 
 Interpretation:
-- Overall OCR baseline is strong for first-pass exact match and CER.
-- 2-line subset is the dominant error bucket and should drive the next data/model iteration.
-- Off-by-1 dominates off-by-2, suggesting many errors are near-miss character confusions rather than complete sequence failure.
+- OCR exact match is 0.8509 overall; the 2-line subset has lower exact match (0.7692) and higher CER (0.0574) than the 1-line subset (0.8581 and 0.0292, respectively).
+- The 2-line result is based on only 13 samples, so it is a small and potentially unstable estimate; increase evaluation coverage before drawing strong conclusions about that subgroup.
+- Off-by-1 errors exceed off-by-2 overall (0.0683 vs. 0.0497), while the two rates are equal for the 2-line subset (both 0.0769).
 
 ### Quantitative training diagnostics (curves and confusion matrices)
 
@@ -292,11 +292,11 @@ Actions:
 
 ### 5.3 OCR failure patterns (layout + character-level errors)
 Observed metric profile:
-- Overall OCR is strong (Exact Match 0.9168, CER 0.0136), but errors are concentrated in specific subgroups.
+- Overall OCR exact match is 0.8509 with CER 0.0314 across 161 samples.
 
 Relation to label distribution in EDA:
-- Two-line plates are underrepresented in training/eval distribution (164 of 1696) versus one-line (1532 of 1696).
-- This imbalance aligns with the measured gap: exact match drops from 0.9265 (1-line) to 0.8247 (2-line), and CER rises from 0.0114 to 0.0344.
+- The EDA corpus contains 164 two-line labels versus 1532 one-line labels. The current OCR evaluation also has limited two-line coverage (13 two-line vs. 148 one-line samples).
+- In this evaluation, exact match is 0.8581 for 1-line and 0.7692 for 2-line plates; CER is 0.0292 and 0.0574, respectively. The small 2-line sample means this gap should be rechecked on a larger holdout.
 - Format validity in EDA shows 86 invalid labels (5.07%), which can introduce supervision noise if not filtered.
 - Confusable-character prevalence in EDA (`0`, `1`, `2`, `5`, `6`, `8`, `B`, `D`, `L`, `S`, etc.) matches observed near-miss/off-by-1 error patterns.
 
