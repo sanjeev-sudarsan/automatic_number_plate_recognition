@@ -23,10 +23,12 @@ Generated evaluation artifacts are written under `artifacts/eval/`.
 **Step 1 — generate predictions** from a model trained via `anpr-train-ocr` (see [../train/README.md](../train/README.md#-ocr-training-fast-plate-ocr)):
 
 ```bash
-anpr-run-ocr --model-path training_runs/ocr/fast_plate_ocr_model.json --output-csv artifacts/eval/ocr_predictions.csv
+anpr-run-ocr --model-path training_runs/ocr/fast_plate_ocr_model.json \
+	--prepared-dataset-dir training_runs/ocr/prepared_dataset \
+	--output-csv artifacts/eval/ocr_predictions.csv
 ```
 
-Options: `--data-root`, `--device` (default `auto`), `--include-invalid-format` (include plates that fail the standard format check, excluded by default).
+Options: `--split {train,validation}` (default `validation`), `--device` (default `auto`). The CLI reads `val_annotations.csv` or `train_annotations.csv` and the already-cropped images from `--prepared-dataset-dir`; it does not reparse or recrop the source dataset. Which samples are included is determined when the prepared dataset is created during training. Since prepared annotations do not store plate layout, `line_type` is inferred from the crop's width/height ratio using the 2.2 threshold.
 
 This writes the CSV required by evaluation, with columns `gt_text`, `pred_text`, `line_type`.
 

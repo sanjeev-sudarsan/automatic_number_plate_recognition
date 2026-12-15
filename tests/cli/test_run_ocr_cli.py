@@ -1,20 +1,52 @@
+import csv
 from pathlib import Path
 
+import pytest
+from PIL import Image
+
 from cli.run_ocr import main
-from data.schemas import BoundingBox
 from models.fast_plate_ocr_model import FastPlateOCRSpec
-from train.ocr_training import OCRSample
 
 
-def test_run_ocr_cli_writes_corrected_predictions(monkeypatch, tmp_path: Path):
+@pytest.mark.parametrize(
+    ("split", "expected_csv", "expected_line_type"),
+    [
+        (None, "val_annotations.csv", "1-line"),
+        ("train", "train_annotations.csv", "2-line"),
+    ],
+)
+def test_run_ocr_cli_uses_prepared_split(
+    monkeypatch,
+    tmp_path: Path,
+    split: str | None,
+    expected_csv: str,
+    expected_line_type: str,
+):
     # Arrange
     model_path = tmp_path / "ocr_model.json"
     model_path.write_text("{}", encoding="utf-8")
 
-    image_path = tmp_path / "img1.jpg"
-    image_path.write_bytes(b"img")
+    dataset_dir = tmp_path / "prepared_dataset"
+    image_path = dataset_dir / "val" / "plate.jpg"
+    if split == "train":
+        image_path = dataset_dir / "train" / "plate.jpg"
+    image_path.parent.mkdir(parents=True)
+    image_size = (80, 20) if split is None else (30, 20)
+    Image.new("RGB", image_size, color="white").save(image_path)
+
+    annotations_path = dataset_dir / expected_csv
+    with annotations_path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=["image_path", "plate_text"])
+        writer.writeheader()
+        writer.writerow(
+            {
+                "image_path": str(image_path.relative_to(dataset_dir)),
+                "plate_text": "KA01AB1234",
+            }
+        )
 
     output_csv = tmp_path / "ocr_predictions.csv"
+    predictions: list[object] = []
 
     monkeypatch.setattr(
         "cli.run_ocr.load_fast_plate_ocr_spec",
@@ -29,44 +61,34 @@ def test_run_ocr_cli_writes_corrected_predictions(monkeypatch, tmp_path: Path):
         "cli.run_ocr.create_fast_plate_recognizer_from_spec",
         lambda *_args, **_kwargs: object(),
     )
-    monkeypatch.setattr("cli.run_ocr.load_dataset_config", lambda **_kwargs: object())
     monkeypatch.setattr(
-        "cli.run_ocr.build_ocr_samples",
-        lambda _records, only_valid_format: [
-            OCRSample(
-                file_path=str(image_path),
-                plate_text="KA01AB1234",
-                bbox=BoundingBox(0, 0, 10, 5),
-                line_type="1-line",
-            )
-        ],
-    )
-    monkeypatch.setattr(
-        "cli.run_ocr.sample_to_rgb_array",
-        lambda *_args, **_kwargs: object(),
-    )
-    monkeypatch.setattr("cli.run_ocr.predict_plate_text", lambda *_args, **_kwargs: "KA01AB1234")
-
-    class FakeParseResult:
-        records = []
-
-    monkeypatch.setattr(
-        "cli.run_ocr.parse_plate_detection_ocr_dataset",
-        lambda _config: FakeParseResult(),
+        "cli.run_ocr.predict_plate_text",
+        lambda _recognizer, image_array: predictions.append(image_array) or "KA01AB1234",
     )
 
     # Act
-    exit_code = main(
-        [
-            "--model-path",
-            str(model_path),
-            "--output-csv",
-            str(output_csv),
-        ]
-    )
+    argv = [
+        "--model-path",
+        str(model_path),
+        "--prepared-dataset-dir",
+        str(dataset_dir),
+        "--output-csv",
+        str(output_csv),
+    ]
+    if split is not None:
+        argv.extend(["--split", split])
+    exit_code = main(argv)
 
     # Assert
     assert exit_code == 0
-    content = output_csv.read_text(encoding="utf-8")
-    assert "gt_text,pred_text,line_type" in content
-    assert "KA01AB1234" in content
+    with output_csv.open("r", encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    assert rows == [
+        {
+            "gt_text": "KA01AB1234",
+            "pred_text": "KA01AB1234",
+            "line_type": expected_line_type,
+        }
+    ]
+    assert len(predictions) == 1
+    assert predictions[0].shape == (image_size[1], image_size[0], 3)
